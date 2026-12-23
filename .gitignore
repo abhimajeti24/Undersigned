@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+.venv/
+node_modules/
+__pycache__/
+.pytest_cache/
+dist/
+private/
+data/legalbench/
+*.blend1
+.impeccable/cache/
