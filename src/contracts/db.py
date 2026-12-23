@@ -3,6 +3,7 @@
 import os
 import re
 import secrets
+import sys
 from collections.abc import Callable, Iterator, Sequence
 from contextlib import contextmanager
 from functools import lru_cache
@@ -29,10 +30,11 @@ APP_ROLE = "contract_app"
 DEPTH = 40  # the most passages one search returns
 
 
-def migrate(owner_url: str) -> str:
-    """Bring the schema up to date as the owner, and return a connection address for the app.
+def migrate(owner_url: str, new_password: bool = False) -> str | None:
+    """Bring the schema up to date as the owner.
 
-    The app's password is replaced each time, so nothing has to be remembered between runs.
+    Returns the app's connection address when its password was set: the first time, or on request.
+    Otherwise the password stays, because a running website is using it.
     """
     password = secrets.token_urlsafe(32)
     with psycopg.connect(owner_url, autocommit=True, row_factory=dict_row) as conn:
@@ -40,7 +42,9 @@ def migrate(owner_url: str) -> str:
         role = sql.Identifier(APP_ROLE)
         if not conn.execute("select 1 from pg_roles where rolname = %s", [APP_ROLE]).fetchone():
             conn.execute(sql.SQL("create role {} login").format(role))
-        conn.execute(sql.SQL("alter role {} password {}").format(role, sql.Literal(password)))
+            new_password = True
+        if new_password:
+            conn.execute(sql.SQL("alter role {} password {}").format(role, sql.Literal(password)))
         conn.execute("create table if not exists applied_migrations (name text primary key)")
         done = {r["name"] for r in conn.execute("select name from applied_migrations")}
         for path in sorted(MIGRATIONS.glob("*.sql")):
@@ -48,6 +52,8 @@ def migrate(owner_url: str) -> str:
                 with conn.transaction():
                     conn.execute(path.read_text(encoding="utf-8"))
                     conn.execute("insert into applied_migrations values (%s)", [path.name])
+    if not new_password:
+        return None
     parts = urlsplit(owner_url)
     host = parts.netloc.rsplit("@", 1)[1]
     return urlunsplit(parts._replace(netloc=f"{APP_ROLE}:{quote(password)}@{host}"))
@@ -267,5 +273,8 @@ def finder(user: str, contract: UUID, spans: Sequence[Span]) -> Callable[[str], 
     return find
 
 
-if __name__ == "__main__":  # python -m contracts.db  prints the app's DATABASE_URL
-    print(migrate(os.environ["OWNER_DATABASE_URL"]))
+if __name__ == "__main__":  # python -m contracts.db  prints the app's DATABASE_URL the first time
+    print(
+        migrate(os.environ["OWNER_DATABASE_URL"], "--new-password" in sys.argv)
+        or "The tables are up to date. The app keeps its password. For a new one: --new-password"
+    )

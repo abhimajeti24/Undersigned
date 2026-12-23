@@ -18,7 +18,13 @@ from uuid import UUID
 import psycopg
 import uvicorn
 from fastapi import Depends, FastAPI, HTTPException, Request, Response, UploadFile
-from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, StreamingResponse
+from fastapi.responses import (
+    FileResponse,
+    HTMLResponse,
+    JSONResponse,
+    RedirectResponse,
+    StreamingResponse,
+)
 from fastapi.staticfiles import StaticFiles
 from langgraph.checkpoint.postgres import PostgresSaver
 from langgraph.types import Command
@@ -571,6 +577,15 @@ def calendar_file(user: User, contract: Contract) -> Response:
 @app.get("/sample")
 def product(_: str = "") -> FileResponse:
     return FileResponse(SITE / "app.html", headers={"Cache-Control": "no-cache"})
+
+
+@app.api_route("/", methods=["GET", "HEAD"])
+def landing() -> HTMLResponse:
+    """Chat apps that show a preview of a link need the full address of the picture."""
+    page = (SITE / "index.html").read_text(encoding="utf-8")
+    here = os.environ.get("PUBLIC_URL", "").rstrip("/")
+    page = page.replace('content="/og.jpg"', f'content="{here}/og.jpg"')
+    return HTMLResponse(page, headers={"Cache-Control": "no-cache"})
 
 
 # Windows can call .js "text/plain", and the browser then refuses to run it.

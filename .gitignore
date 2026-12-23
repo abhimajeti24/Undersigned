@@ -13,3 +13,5 @@ data/legalbench/
 .neon
 .playwright-mcp/
 .impeccable/mocks/
+notes/
+.claude/settings.local.json

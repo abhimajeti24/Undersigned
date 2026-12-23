@@ -5,6 +5,7 @@ import json
 import mimetypes
 import os
 import re
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -349,3 +350,15 @@ def test_scripts_have_a_type_the_browser_will_run():
     from contracts import web  # noqa: F401
 
     assert mimetypes.guess_type("app.js")[0] == "text/javascript"
+
+
+def test_link_previews_get_the_full_address_of_the_picture(client, monkeypatch, tmp_path):
+    from contracts import web
+
+    page = (Path(__file__).parents[1] / "web" / "index.html").read_text(encoding="utf-8")
+    (tmp_path / "index.html").write_text(page, encoding="utf-8")
+    monkeypatch.setattr(web, "SITE", tmp_path)
+    monkeypatch.setenv("PUBLIC_URL", "https://contracts.example/")
+    c = client()
+    assert 'property="og:image" content="https://contracts.example/og.jpg"' in c.get("/").text
+    assert c.head("/").status_code == 200

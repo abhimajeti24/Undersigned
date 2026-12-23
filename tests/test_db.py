@@ -1,5 +1,6 @@
 """Storage rules, checked against a real Neon database."""
 
+import os
 import uuid
 
 import numpy as np
@@ -204,3 +205,11 @@ def test_search_finds_a_clause_by_meaning(database, user):
 )
 def test_names_are_cleaned(database, given, kept):
     assert database.clean_name(given) == kept
+
+
+def test_running_the_migrations_again_keeps_the_app_connected(database):
+    if "TEST_OWNER_DATABASE_URL" not in os.environ:
+        pytest.skip("needs TEST_OWNER_DATABASE_URL")
+    assert database.migrate(os.environ["TEST_OWNER_DATABASE_URL"]) is None
+    with psycopg.connect(os.environ["TEST_DATABASE_URL"]) as conn:
+        assert conn.execute("select current_user").fetchone() == (database.APP_ROLE,)
