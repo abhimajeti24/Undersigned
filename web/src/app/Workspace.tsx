@@ -103,7 +103,7 @@ function Desk({ client, start }: { client: Client; start: Contract }) {
       ? []
       : findings.flatMap((f) =>
           f.evidence && f.check_id !== picked && !dismissed.includes(f.check_id)
-            ? [{ key: f.check_id, evidence: f.evidence, tone: f.outcome === "risk" ? "risk" : "ok" }]
+            ? [{ key: f.check_id, evidence: f.evidence, tone: f.outcome === "risk" ? f.severity : "ok" }]
             : [],
         );
   const versions = tab === "compare" && other ? [contract, other] : [contract];

@@ -1,40 +1,29 @@
 @import "@fontsource-variable/atkinson-hyperlegible-next";
 @import "@fontsource-variable/special-gothic/standard.css";
-@import "@fontsource/special-gothic-expanded-one";
+@import "@fontsource/special-gothic-condensed-one";
 @import "../tokens.css";
 
-/* One light theme: the page is a printed carton. */
+/* One light theme: paper on a desk. */
 :root {
   color-scheme: light;
   --side: clamp(1.25rem, 5vw, 5rem);
   --gap: clamp(5rem, 11vw, 9.5rem);
-  --radius: 6px; /* containers; anything you press is a capsule */
 }
 
 body {
-  background: var(--carton);
+  background: var(--paper);
   overflow-x: clip;
 }
 
 h1,
 h2 {
-  font: 400 clamp(2rem, 4.1vw, 3.9rem) / 1.02 var(--display);
-  letter-spacing: -0.03em;
+  font: 400 clamp(2.75rem, 5.2vw, 5.25rem) / 0.96 var(--display);
+  letter-spacing: -0.012em;
   text-wrap: balance;
-}
-
-h2 + p {
-  margin-top: 1.25rem;
 }
 
 p {
   text-wrap: pretty;
-}
-
-.words > p,
-.dates > p {
-  max-width: 46ch;
-  font-size: 1.1875rem;
 }
 
 .skip {
@@ -44,7 +33,7 @@ p {
   z-index: 3;
   padding: 0.75rem 1.25rem;
   background: var(--ink);
-  color: var(--carton);
+  color: var(--paper);
 }
 .skip:focus {
   top: 0.75rem;
@@ -52,15 +41,15 @@ p {
 
 /* ------------------------------------------------------------ controls */
 
-.pill {
+.btn {
   display: inline-flex;
   align-items: center;
   min-height: 3.25rem;
-  padding: 0 1.6rem;
-  border: 2px solid var(--green);
-  border-radius: 99px;
-  background: var(--green);
-  color: var(--carton);
+  padding: 0 1.5rem;
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+  background: var(--ink);
+  color: var(--paper);
   font: 640 1.0625rem/1 var(--head);
   white-space: nowrap;
   text-decoration: none;
@@ -69,19 +58,20 @@ p {
     color 0.2s,
     transform 0.2s var(--ease);
 }
-.pill:hover {
-  background: var(--ink);
+.btn:hover {
+  background: #2b3654;
+  border-color: #2b3654;
 }
-.pill.quiet {
+.btn.quiet {
   background: transparent;
-  color: var(--green);
+  color: var(--ink);
 }
-.pill.quiet:hover {
-  background: var(--green);
-  color: var(--carton);
+.btn.quiet:hover {
+  background: var(--ink);
+  color: var(--paper);
 }
-.pill:active {
-  transform: scale(0.97);
+.btn:active {
+  transform: translateY(1px);
 }
 
 .actions {
@@ -95,8 +85,7 @@ p {
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
-  font: 400 1.25rem/1 var(--display);
-  letter-spacing: -0.02em;
+  font: 400 1.625rem/1 var(--display);
   text-decoration: none;
 }
 
@@ -109,7 +98,6 @@ p {
   align-items: center;
   height: 4.5rem;
   padding: 0 var(--side);
-  color: var(--green);
 }
 .nav nav {
   display: flex;
@@ -124,314 +112,283 @@ p {
 .nav nav a:hover {
   text-decoration-color: currentColor;
 }
-.nav .pill {
+.nav .btn {
   justify-self: end;
   min-height: 2.75rem;
-  padding: 0 1.2rem;
+  padding: 0 1.1rem;
   font-size: 1rem;
 }
 
-/* ------------------------------------------------------------ hero */
+/* ------------------------------------------------------------ the lease */
 
-.hero {
-  background: var(--pink);
-  color: var(--ink);
-}
-
-.stage {
+.story {
   position: relative;
-  display: grid;
-  align-items: center;
-  min-height: 100dvh;
-  padding: 5rem var(--side) 3rem;
-  overflow: hidden;
+  overflow: clip; /* the scene is as tall as the screen, and must end where the story does */
 }
-
-.pitch {
-  position: relative;
-  z-index: 1;
-  width: min(56vw, 52rem);
-  pointer-events: none; /* the pack behind stays clickable */
-}
-.pitch a {
-  pointer-events: auto;
-}
-.pitch h1 {
-  font-size: clamp(2.35rem, 4.7vw, 5.4rem);
-  color: var(--green);
-}
-.pitch p {
-  max-width: 34ch;
-  margin-top: 1.5rem;
-  font-size: clamp(1.125rem, 1.45vw, 1.375rem);
-  line-height: 1.45;
-}
-
-.pack {
-  position: absolute;
-  inset: 0;
-}
-.pack img {
-  position: absolute;
-  top: 50%;
-  left: 74%;
-  height: 118%;
-  width: auto;
-  max-width: none;
-  transform: translate(-50%, -50%);
-}
-.pack > div {
-  position: absolute !important;
-  inset: 0;
-}
-.pack.live img {
-  visibility: hidden;
-}
-
-.tally,
-.popped {
-  position: absolute;
-  z-index: 1;
-  pointer-events: none;
-}
-.tally {
-  display: none;
-  left: var(--side);
-  width: min(44vw, 40rem);
-  font: 400 clamp(2rem, 4.1vw, 3.9rem) / 1.05 var(--display);
-  letter-spacing: -0.03em;
-  color: var(--green);
-  text-wrap: balance;
-}
-.tally b {
-  display: block;
-  font-weight: 400;
-}
-.tally span {
-  display: block;
-  margin-top: 0.4em;
-  color: var(--risk);
-}
-.popped {
-  left: var(--side);
-  bottom: clamp(1.25rem, 4vh, 2.5rem);
-  max-width: 30rem;
-}
-.popped b {
-  display: block;
-  font: 700 1.125rem/1.3 var(--head);
-  color: #8d0f3a; /* the risk colour, a step darker for small words on pink */
-}
-.popped:not(:empty) {
-  animation: arrive 0.5s var(--ease);
-}
-@keyframes arrive {
-  from {
-    opacity: 0;
-    transform: translateY(0.75rem);
-  }
-}
-
-/* With the 3D pack running, the hero stays in place while the pack turns over. */
-.turning .hero {
-  height: 270vh;
-}
-.turning .stage {
+.scene {
+  /* behind the plain page until the first picture is ready */
   position: sticky;
   top: 0;
   height: 100dvh;
+  margin-bottom: -100dvh;
+  overflow: hidden;
 }
-.turning .tally {
-  display: block;
+.live .scene {
+  /* The yellow drains out of the page and stays only on the lines that matter. */
+  background: color-mix(in oklab, var(--desk) var(--calm, 0%), var(--mark));
+}
+.scene > div {
+  height: 100%;
 }
 
-/* ------------------------------------------------------------ leaflet */
-
-.leaflet {
-  overflow: clip;
+.step {
+  position: relative;
 }
-.desk {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-  gap: clamp(2rem, 6vw, 6rem);
-  align-items: center;
+.step .copy {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   min-height: 100dvh;
-  padding: var(--gap) var(--side);
+  padding: 5rem var(--side) 3rem;
 }
-.unfolding .desk {
-  height: 100dvh;
-  padding-block: 0;
+.live .step {
+  pointer-events: none;
+}
+.live .step a {
+  pointer-events: auto;
+}
+.live .copy {
+  position: sticky;
+  top: 0;
 }
 
-blockquote {
-  margin: 2.5rem 0 0;
+.pitch {
+  background: var(--mark);
+}
+.found,
+.line {
+  background: var(--desk);
+}
+.live .step {
+  background: none;
+}
+.live .pitch {
+  min-height: 115dvh;
+}
+.live .found {
+  min-height: 300dvh;
+}
+.live .line {
+  min-height: 170dvh;
+}
+
+.pitch .copy {
+  width: min(52vw, 60rem);
+}
+.pitch h1 {
+  font-size: clamp(3.5rem, 7.3vw, 8rem);
+  line-height: 0.92;
+}
+.pitch p {
+  max-width: 32ch;
+  margin-top: 1.5rem;
+  font-size: clamp(1.125rem, 1.5vw, 1.4375rem);
+  line-height: 1.42;
+}
+
+.found .copy {
+  width: 42vw;
+}
+.found h2 span {
+  display: block;
+  transition: opacity 0.4s;
+}
+.found ol {
+  display: grid;
+  gap: 0.35rem;
+  justify-items: start;
+  margin-top: 2rem;
+  font: 600 1.25rem/1.3 var(--head);
+}
+.found li {
+  padding: 0.1em 0.4em;
+  margin-left: -0.4em;
+  background: linear-gradient(var(--mark), var(--mark)) no-repeat 0 0 / 100% 100%;
+  transition:
+    background-size 0.45s var(--ease),
+    opacity 0.3s;
+}
+.found .missing {
+  background: none;
+  outline: 2px dashed var(--ink);
+  outline-offset: -1px;
+}
+.live .found li:not(.on) {
+  background-size: 0 100%;
+  opacity: 0.68;
+}
+.live .found .missing:not(.on) {
+  outline-color: transparent;
+}
+.live .found:not(.all) h2 span {
+  opacity: 0;
+}
+
+.line .copy {
+  width: 37vw;
 }
 .quoted {
-  max-width: 34ch;
-  font: 560 1.25rem/1.4 var(--head);
+  max-width: 30ch;
+  font: 500 1.1875rem/1.42 var(--head);
+}
+blockquote {
+  margin: 1.75rem 0 0;
 }
 .plain {
-  max-width: 30ch;
-  margin-top: 1rem;
-  font: 700 clamp(1.4rem, 2vw, 1.85rem) / 1.22 var(--head);
-  color: var(--risk);
+  max-width: 24ch;
+  margin-top: 1.25rem;
+  font: 700 clamp(1.4rem, 2vw, 1.85rem) / 1.2 var(--head);
 }
 
-.paper {
-  --fold: 0;
-  --wide: min(38vw, 34rem, 62vh);
-  width: var(--wide);
-  height: calc(var(--wide) * 1.414);
-  margin-inline: auto;
-  perspective: 1500px;
-  perspective-origin: 50% 40%;
-  transform-origin: 13% 51%; /* grows away from the words on its left */
-}
-.fold,
-.fold > .fold {
+/* Pictures of the same scene, for when it can't move and until it is ready */
+.still img {
   position: absolute;
-  inset: 0 0 auto;
-  height: calc(var(--wide) * 1.414 / 5);
-  background: url("/sample/v1-0.webp") 0 calc(var(--n) * 25%) / 100% 500%;
-  outline: 1px solid var(--foil);
-  transform-origin: top;
-  transform-style: preserve-3d;
-  transform: rotateX(calc(var(--fold) * -76deg));
+  left: 0;
+  top: calc(50% + 0.06 * (100dvh - 62.5vw));
+  width: 100%;
+  height: auto;
+  max-width: none;
+  transform: translateY(-50%);
+  pointer-events: none;
 }
-.fold > .fold {
-  top: 100%;
-  transform: rotateX(calc(var(--fold) * 152deg));
+.live .still {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.35s 0.15s,
+    visibility 0s 0.5s;
 }
-.fold .fold > .fold {
-  transform: rotateX(calc(var(--fold) * -152deg));
+.step {
+  overflow: clip;
 }
-.fold .fold .fold > .fold {
-  transform: rotateX(calc(var(--fold) * 152deg));
-}
-.fold .fold .fold .fold > .fold {
-  transform: rotateX(calc(var(--fold) * -152deg));
-}
-.fold i {
-  position: absolute;
-  inset: 0;
-  background: #0e4b36;
-  opacity: calc(var(--fold) * 0.1 + 0.015);
-}
-.fold > .fold > i,
-.fold .fold .fold > .fold > i {
-  opacity: calc(var(--fold) * 0.42 + 0.03);
-}
-.fold .fold > .fold > i,
-.fold .fold .fold .fold > .fold > i {
-  opacity: calc(var(--fold) * 0.1 + 0.01);
-}
-.paper mark {
-  /* clause 3.2, in the third fifth of the page */
-  position: absolute;
-  left: 15.6%;
-  top: 50.4%;
-  width: 69.6%;
-  height: 9.6%;
-  background: var(--pink);
-  mix-blend-mode: multiply;
-  transform-origin: left;
+.live .step {
+  overflow: visible;
 }
 
 /* ------------------------------------------------------------ findings */
 
 .findings {
   padding: var(--gap) var(--side);
-  background: var(--foil);
-}
-.sheet {
-  display: grid;
-  grid-template-columns: 7fr 5fr;
-  column-gap: clamp(2rem, 6vw, 6rem);
-  max-width: 84rem;
-  margin-inline: auto;
-  padding: clamp(1.5rem, 5vw, 4.5rem);
-  /* two soft creases, where the leaflet was folded */
-  background:
-    linear-gradient(90deg, transparent calc(33.3% - 14px), rgb(14 75 54 / 0.06) 33.3%, transparent 33.3%),
-    linear-gradient(90deg, transparent 66.6%, rgb(14 75 54 / 0.05) 66.6%, transparent calc(66.6% + 14px)), var(--carton);
-  border-radius: var(--radius);
-}
-.intro {
-  grid-column: 1 / -1;
-  margin-bottom: clamp(2.5rem, 5vw, 4.5rem);
-}
-.intro p {
-  font-size: 1.1875rem;
 }
 .findings h3 {
-  font: 700 1.0625rem/1.3 var(--head);
-  color: var(--green);
-}
-.findings h4 {
-  font-family: var(--head);
-  font-weight: 700;
-}
-.serious article {
-  margin-top: clamp(1.5rem, 2.6vw, 2.25rem);
-}
-.serious article h4 {
-  font-size: 1.125rem;
-  color: var(--risk);
-}
-.serious article p {
-  max-width: 24ch;
-  margin-top: 0.3rem;
-  font: 640 clamp(1.5rem, 2.75vw, 2.5rem) / 1.1 var(--head);
-  letter-spacing: -0.015em;
-}
-.common article {
-  margin-top: 1.4rem;
-}
-.common article h4 {
-  color: var(--risk);
-}
-.common article p {
-  max-width: 38ch;
-  margin-top: 0.15rem;
-  font-size: 1.125rem;
-}
-.rare {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1rem clamp(1.5rem, 4vw, 3.5rem);
-  margin-top: clamp(2.5rem, 5vw, 4.5rem);
-}
-.rare h3 {
-  grid-column: 1 / -1;
-}
-.rare p {
-  max-width: 40ch;
-  margin-top: 0.15rem;
-  font-size: 0.9375rem;
-}
-.rare h4 {
-  font-size: 0.9375rem;
-}
-
-/* ------------------------------------------------------------ the empty pocket */
-
-.gap .words {
-  padding: var(--gap) var(--side) clamp(2rem, 4vw, 3.5rem);
-}
-.gap h2 {
-  max-width: 14ch;
-  margin-bottom: 1.25rem;
-}
-.gap .aside {
-  margin-top: 0.75rem;
+  font: 600 1.125rem/1.3 var(--head);
   color: var(--muted);
 }
-.gap img {
-  width: 100%;
+.findings h4 {
+  font: 700 1.25rem/1.25 var(--head);
+}
+.findings article {
+  position: relative;
+}
+/* A flag on the edge of the page for each clause. The longer it is, the worse the clause. */
+.findings article::before {
+  content: "";
+  position: absolute;
+  top: 0.1em;
+  left: calc(-1 * var(--side));
+  width: calc(var(--side) * var(--long));
+  height: 1.375rem;
+  border-radius: 0 2px 2px 0;
+  background: var(--mark);
+}
+.high {
+  --long: 0.8;
+  margin-top: clamp(3rem, 6vw, 5rem);
+}
+.high article {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+  gap: 0.5rem 2rem;
+  margin-top: clamp(1.75rem, 3.4vw, 3rem);
+}
+.high article::before {
+  background: var(--risk);
+}
+.high p {
+  max-width: 27ch;
+  font: 640 clamp(1.5rem, 2.9vw, 2.75rem) / 1.12 var(--head);
+  letter-spacing: -0.012em;
+}
+.medium {
+  --long: 0.5;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2.25rem clamp(2rem, 6vw, 6rem);
+  margin-top: var(--gap);
+}
+.medium h3 {
+  grid-column: 1 / -1;
+}
+.medium article:nth-of-type(even)::before {
+  right: calc(-1 * var(--side));
+  left: auto;
+  border-radius: 2px 0 0 2px;
+}
+.medium p,
+.low p {
+  max-width: 40ch;
+  margin-top: 0.35rem;
+  font-size: 1.1875rem;
+}
+.low {
+  --long: 0.25;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2.25rem clamp(2rem, 6vw, 6rem);
+  margin-top: clamp(3rem, 6vw, 5rem);
+}
+.low article::before {
+  top: 2.75rem;
+}
+.low h4,
+.low div p {
+  margin-top: 1.1rem;
+}
+.absent {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: var(--gap);
+  padding: clamp(2rem, 7vw, 6.5rem) clamp(1.25rem, 6vw, 5.5rem);
+  outline: 3px dashed var(--ink);
+  border-radius: 3px;
+}
+.absent p {
+  max-width: 34ch;
+  font-size: clamp(1.1875rem, 1.7vw, 1.5rem);
+  line-height: 1.4;
+}
+
+/* ------------------------------------------------------------ ask */
+
+.ask {
+  padding: var(--gap) var(--side) 0;
+  overflow: clip;
+  background: var(--desk);
+}
+.ask > p,
+.compare .words > p,
+.dates > p {
+  max-width: 44ch;
+  margin-top: 1.25rem;
+  font-size: 1.1875rem;
+}
+.ask img {
+  width: min(100%, 82rem);
   height: auto;
-  max-height: 92vh;
-  object-fit: cover;
+  margin: clamp(2.5rem, 5vw, 4.5rem) auto 0;
+  border-radius: 3px 3px 0 0;
+  box-shadow: 0 -2px 60px -18px rgb(19 26 43 / 0.35);
 }
 
 /* ------------------------------------------------------------ compare */
@@ -442,18 +399,17 @@ blockquote {
   gap: 0 clamp(2rem, 6vw, 6rem);
   align-items: center;
   padding: var(--gap) var(--side);
-  background: var(--pink-soft);
 }
 .compare .words {
   grid-area: 1 / 2;
 }
-.score {
-  margin-top: 2rem !important;
-  font: 640 1.5rem/1.3 var(--head) !important;
+.compare .words > .score {
+  margin-top: 2rem;
+  font: 640 1.5rem/1.3 var(--head);
 }
 .compare ul {
   display: grid;
-  gap: 1rem;
+  gap: 1.1rem;
   margin-top: 1.25rem;
 }
 .compare li {
@@ -461,11 +417,14 @@ blockquote {
 }
 .compare li b {
   display: block;
+  width: fit-content;
+  margin-bottom: 0.3rem;
+  padding: 0.1em 0.45em;
+  background: #bfe3cd;
   font-family: var(--head);
-  color: var(--ok);
 }
 .compare li.worse b {
-  color: var(--risk);
+  background: var(--mark);
 }
 
 .wipe {
@@ -473,7 +432,8 @@ blockquote {
   grid-area: 1 / 1;
   aspect-ratio: 1 / 1.02;
   overflow: hidden;
-  border-radius: var(--radius);
+  border: 1px solid var(--edge);
+  border-radius: 3px;
   background: #fff;
 }
 .draft {
@@ -498,8 +458,8 @@ blockquote {
   mix-blend-mode: multiply;
 }
 .page i.worse {
-  background: var(--pink);
-  box-shadow: 0 0 0 3px var(--pink);
+  background: var(--mark);
+  box-shadow: 0 0 0 3px var(--mark);
 }
 .wipe .old {
   clip-path: inset(0 calc(100% - var(--at)) 0 0);
@@ -509,22 +469,25 @@ blockquote {
   inset: 0 auto 0 var(--at);
   width: 4px;
   margin-left: -2px;
-  background: var(--capsule);
+  background: var(--ink);
 }
 .handle::after {
   content: "";
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 4.5rem;
-  height: 1.75rem;
-  border-radius: 99px;
-  background: linear-gradient(90deg, var(--capsule) 50%, var(--pink) 50%);
+  width: 2.75rem;
+  height: 3.5rem;
+  border-radius: 3px;
+  background:
+    linear-gradient(var(--paper), var(--paper)) calc(50% - 5px) 50% / 3px 1.25rem no-repeat,
+    linear-gradient(var(--paper), var(--paper)) calc(50% + 5px) 50% / 3px 1.25rem no-repeat,
+    var(--ink);
   transform: translate(-50%, -50%);
   transition: transform 0.25s var(--ease);
 }
 .wipe:hover .handle::after {
-  transform: translate(-50%, -50%) scale(1.12);
+  transform: translate(-50%, -50%) scale(1.1);
 }
 .wipe input {
   position: absolute;
@@ -537,7 +500,7 @@ blockquote {
   touch-action: pan-y;
 }
 .wipe:has(:focus-visible) {
-  outline: 3px solid var(--risk);
+  outline: 3px solid var(--ink);
   outline-offset: 4px;
 }
 .ends {
@@ -551,42 +514,42 @@ blockquote {
 /* ------------------------------------------------------------ dates */
 
 .dates {
-  padding: var(--gap) var(--side);
-  background: var(--foil);
-}
-.dates h2 {
-  max-width: 15ch;
+  padding: 0 var(--side) var(--gap);
 }
 .year {
-  --cell: calc((100vw - 2 * var(--side) - 3.5rem) / 31);
   display: grid;
   grid-template-columns: 3.5rem repeat(31, 1fr);
-  align-items: center;
-  margin: clamp(2.5rem, 5vw, 4rem) 0;
+  gap: 3px;
+  margin: clamp(2.5rem, 5vw, 4rem) 0 2rem;
 }
 .year span {
+  grid-column: 1; /* a new row for every month */
+  align-self: center;
   font: 600 1rem/1 var(--head);
 }
 .year i {
-  justify-self: center;
-  width: 44%;
-  height: clamp(5px, var(--cell) * 0.44, 15px);
-  margin-block: calc(var(--cell) * 0.16);
-  border-radius: 99px;
-  background: var(--foil-deep);
-  box-shadow: inset 0 1px 1px rgb(14 75 54 / 0.22);
+  display: grid;
+  place-items: center;
+  height: clamp(1rem, 2.1vw, 2rem);
+  background: var(--desk);
+  font: 700 clamp(0.75rem, 1.2vw, 1.0625rem) / 1 var(--head);
+  transition: background-color 0.3s;
+}
+.year i.weekend {
+  background: #d5dbe5;
+}
+.year i.gone:not(.key) {
+  background: #8d98ad;
+}
+.year i.weekend.gone {
+  background: #7b879d;
 }
 .year i.key {
-  z-index: 1;
-  width: 170%;
-  height: clamp(9px, var(--cell) * 0.72, 26px);
-  background: linear-gradient(90deg, var(--green) 50%, var(--carton) 50%);
-  box-shadow: 0 3px 6px rgb(14 75 54 / 0.28);
+  background: var(--mark);
 }
-.year i.key.notice {
-  width: 260%;
-  height: clamp(12px, var(--cell) * 1.05, 40px);
-  background: linear-gradient(90deg, var(--capsule) 50%, var(--pink) 50%);
+.year i.notice {
+  position: relative;
+  outline: 3px solid var(--ink);
 }
 .dates ol {
   display: grid;
@@ -599,76 +562,74 @@ blockquote {
   font-variant-numeric: tabular-nums;
 }
 .dates .key time {
-  color: var(--risk);
+  width: fit-content;
+  margin-left: -0.35em;
+  padding: 0 0.35em;
+  background: var(--mark);
 }
 
-/* ------------------------------------------------------------ the unfolded box */
+/* ------------------------------------------------------------ our own terms */
 
-.box {
+.terms {
   padding: var(--gap) var(--side);
-  overflow: clip;
+  background: var(--desk);
 }
-.net {
+.sheet {
+  max-width: 68rem;
+  margin-inline: auto;
+  padding: clamp(2rem, 7vw, 6.5rem) clamp(1.25rem, 7vw, 6.5rem);
+  background: var(--paper);
+  box-shadow: 0 24px 60px -30px rgb(19 26 43 / 0.45);
+}
+.sheet > ol {
+  counter-reset: part;
+  margin-top: clamp(2rem, 4vw, 3.5rem);
+}
+.sheet > ol > li {
   display: grid;
-  grid-template-columns: 1.25fr 0.3fr 1fr;
-  max-width: 78rem;
-  margin: clamp(2.5rem, 5vw, 4.5rem) auto 0;
-  perspective: 1800px;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  gap: 0.75rem 2.5rem;
+  counter-increment: part;
+  counter-reset: clause;
 }
-.panel {
-  padding: clamp(1.5rem, 3vw, 2.75rem);
-  border-radius: var(--radius);
+.sheet > ol > li + li {
+  margin-top: 2.25rem;
 }
-.panel h3 {
-  font: 400 clamp(1.35rem, 2vw, 1.85rem) / 1.1 var(--display);
-  letter-spacing: -0.02em;
+.sheet h3 {
+  font: 700 1.1875rem/1.3 var(--head);
 }
-.panel p,
-.panel dd {
-  max-width: 44ch;
+.sheet h3::before {
+  content: counter(part) ". ";
 }
-.panel p {
-  margin-top: 0.75rem;
+.sheet ol ol {
+  display: grid;
+  gap: 0.75rem;
 }
-.panel dt {
-  margin-top: 1.25rem;
-  font: 700 1.1875rem/1.4 var(--head);
-}
-.top {
-  grid-area: 1 / 1;
-  background: var(--pink);
-  transform-origin: bottom;
-}
-.face {
-  grid-area: 2 / 1;
-  background: var(--green);
-  color: var(--carton);
+.sheet ol ol li {
+  padding-left: 2.25rem;
+  text-indent: -2.25rem;
+  counter-increment: clause;
   font-size: 1.125rem;
 }
-.spine {
-  display: grid;
-  place-items: center;
-  grid-area: 2 / 2;
-  padding: 0;
-  overflow: hidden;
-  background: var(--pink);
-  color: var(--green);
-  transform-origin: left;
+.sheet ol ol li::before {
+  content: counter(part) "." counter(clause);
+  display: inline-block;
+  width: 2.25rem;
+  text-indent: 0;
+  font-variant-numeric: tabular-nums;
 }
-.spine span {
-  font: 400 clamp(1.5rem, 2.8vw, 2.5rem) / 1 var(--display);
-  letter-spacing: -0.03em;
-  writing-mode: vertical-rl;
+mark {
+  padding: 0.08em 0.15em;
+  margin-inline: -0.15em;
+  background: linear-gradient(var(--mark), var(--mark)) no-repeat 0 0 / 100% 100%;
+  color: inherit;
+  text-indent: 0;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  transition: background-size 0.9s var(--ease);
 }
-.back {
-  grid-area: 2 / 3;
-  background: var(--foil);
-  transform-origin: left;
-}
-.foot {
-  grid-area: 3 / 1;
-  background: var(--pink-soft);
-  transform-origin: top;
+mark.waiting {
+  background-size: 0 100%;
 }
 
 /* ------------------------------------------------------------ the end */
@@ -677,30 +638,26 @@ blockquote {
   position: relative;
   display: grid;
   align-items: center;
-  min-height: min(100dvh, 62rem);
-  overflow: hidden;
-  background: var(--pink);
-  color: var(--green);
+  min-height: min(100dvh, 60rem, 62vw); /* no taller than its picture */
+  overflow: clip;
+  background: var(--mark);
 }
 .last .words {
   position: relative;
-  max-width: 44rem;
-  padding: var(--gap) var(--side);
+  z-index: 1;
+  width: 39vw; /* the page in the picture starts here */
+  padding: var(--gap) 0 var(--gap) var(--side);
 }
 .last h2 {
-  font-size: clamp(2.35rem, 4.7vw, 5rem);
+  font-size: clamp(3rem, 5.8vw, 6.5rem);
+  line-height: 0.93;
 }
-.last > img {
+.last img {
+  /* the page runs off the top edge of the section */
   position: absolute;
-  right: -6%;
-  top: 50%;
-  width: min(66vw, 76rem);
+  inset: 0 0 auto auto;
+  width: min(64vw, 80rem);
   height: auto;
-  max-width: none;
-  transform: translateY(-50%);
-  /* the shadow on the table fades out instead of ending in a line */
-  mask: linear-gradient(#000 88%, transparent), linear-gradient(90deg, transparent, #000 12%);
-  mask-composite: intersect;
 }
 
 footer {
@@ -714,7 +671,7 @@ footer {
   color: var(--muted);
 }
 footer .brand {
-  color: var(--green);
+  color: var(--ink);
 }
 
 /* ------------------------------------------------------------ small screens */
@@ -726,78 +683,66 @@ footer .brand {
   .nav nav {
     display: none;
   }
-  .nav .brand {
-    font-size: 1.0625rem;
-  }
-  .nav .pill {
-    padding: 0 1rem;
+  .nav .btn {
+    padding: 0 0.9rem;
     font-size: 0.9375rem;
   }
   .actions {
     gap: 0.5rem;
+    margin-top: 1.5rem;
   }
-  .actions .pill {
-    padding: 0 1.1rem;
+  .actions .btn {
+    padding: 0 1rem;
     font-size: 1rem;
   }
-  .stage {
-    align-items: start;
-    padding-top: 6rem;
-  }
-  .pitch {
+  .step .copy {
     width: auto;
+    padding-top: 5.5rem;
   }
-  .pack img {
-    top: auto;
-    bottom: 0;
-    left: 50%;
-    height: 58%;
-    transform: translate(-50%, 18%);
+  .pitch .copy {
+    justify-content: flex-start;
   }
-  .tally {
-    top: 6rem;
-    width: auto;
-    right: var(--side);
+  .found .copy,
+  .line .copy {
+    justify-content: flex-end;
+    padding-bottom: 1.5rem;
   }
-  .popped {
-    right: var(--side);
-    bottom: 1rem;
-    padding: 0.9rem 1.1rem;
-    border-radius: var(--radius);
-    background: var(--carton);
+  /* The words share the screen with the pages here, so they make room for each other. */
+  .live .found .copy {
+    opacity: calc(1 - var(--gone, 0) * 5);
   }
-  .popped:empty {
-    display: none;
+  .line .copy {
+    background: linear-gradient(transparent 42%, var(--desk) 56%);
   }
-
-  .desk {
-    grid-template-columns: 1fr;
-    align-content: center;
-    gap: 2rem;
-  }
-  .unfolding .desk {
-    padding-top: 1.5rem;
-  }
-  .paper {
-    --wide: min(68vw, 34vh);
-    transform-origin: 13% 0; /* the words are above it here, so it grows down */
-  }
-  .desk blockquote {
-    margin-top: 1.25rem;
-  }
-  .desk .quoted {
+  .found ol {
+    gap: 0.15rem;
+    margin-top: 1rem;
     font-size: 1.0625rem;
   }
+  /* The scene keeps clear of the words on a short screen, and so do its pictures. */
+  .pitch .still img {
+    top: calc(max(77dvh, 580px) - 177.7vw);
+    transform: none;
+  }
+  .found .still img,
+  .line .still img {
+    top: 0;
+    transform: none;
+  }
 
-  .sheet,
+  .high article,
+  .medium,
+  .low,
   .compare,
-  .rare,
   .dates ol,
+  .sheet > ol > li,
   footer {
     grid-template-columns: 1fr;
   }
-  .common {
-    margin-top: 3rem;
+  .medium article:nth-of-type(even)::before {
+    right: auto;
+    left: calc(-1 * var(--side));
+    border-radius: 0 2px 2px 0;
   }
   .compare .words,
   .wipe,
@@ -813,39 +758,29 @@ footer .brand {
     width: 170%;
     transform: translateY(-34%);
   }
-  .gap img {
-    aspect-ratio: 1 / 1;
-    object-position: 62% 50%;
-  }
   .year {
-    grid-template-columns: 2.25rem repeat(31, 1fr);
-    --cell: calc((100vw - 2 * var(--side) - 2.25rem) / 31);
-    row-gap: 6px;
+    grid-template-columns: 2rem repeat(31, 1fr);
+    gap: 2px;
   }
   .year span {
     font-size: 0.8125rem;
   }
-  .net {
-    grid-template-columns: 1fr;
-  }
-  .panel {
-    grid-area: auto;
-  }
-  .spine span {
-    padding: 1rem;
-    writing-mode: horizontal-tb;
+  .year i {
+    height: 1.375rem;
+    font-size: 0;
   }
   .last {
-    align-items: start;
+    min-height: 0;
+  }
+  .last picture {
+    order: -1;
+  }
+  .last img {
+    position: static;
+    width: 100%;
   }
   .last .words {
-    padding-bottom: 82vw;
-  }
-  .last > img {
-    top: auto;
-    bottom: 0;
-    right: -22%;
-    width: 134vw;
-    transform: none;
+    width: auto;
+    padding: 0 var(--side) var(--gap);
   }
 }

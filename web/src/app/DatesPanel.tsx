@@ -2,7 +2,7 @@ import { CalendarPlusIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import type { Client, Contract, Dates, Evidence, Rule } from "./api";
 import { QuoteButton } from "./Reader";
-import { Trouble, Working, longDate, messageOf, plural } from "./ui";
+import { Flag, Trouble, Working, longDate, messageOf, plural } from "./ui";
 
 const UNIT = { day: "day", business_day: "working day", week: "week", month: "month", year: "year" };
 
@@ -141,7 +141,7 @@ export function DatesPanel({
           ))}
           {waiting.map((r) => (
             <li key={r.key} className="waiting">
-              <span className="pill" data-outcome="missing" aria-hidden />
+              <Flag outcome="missing" />
               <span>
                 <strong>{r.label}</strong>
                 <span className="small">{howCounted(r, (name[r.anchor] ?? "").toLowerCase())}</span>

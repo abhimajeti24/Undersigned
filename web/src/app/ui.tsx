@@ -1,4 +1,4 @@
-import { WarningCircleIcon } from "@phosphor-icons/react";
+import { CheckIcon, MinusIcon, WarningCircleIcon } from "@phosphor-icons/react";
 import { useCallback, useEffect, useSyncExternalStore, type ReactNode } from "react";
 import { Problem, type Finding } from "./api";
 
@@ -68,7 +68,7 @@ export function Trouble({ children, retry }: { children: ReactNode; retry?: () =
 export function Working({ children }: { children: ReactNode }) {
   return (
     <p className="working" role="status">
-      <span className="working-pill" aria-hidden />
+      <span className="working-line" aria-hidden />
       {children}
     </p>
   );
@@ -84,8 +84,15 @@ export const longDate = (day: string) =>
 
 export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
-// The pill pack: one pocket per check. A pill that matters is pink, a fine one is green, and a
-// clause the contract leaves out is an empty pocket.
+/** The longer the flag, the worse the clause. Dashed is missing, striped could not be checked. */
+export function Flag({ outcome, severity }: { outcome: Finding["outcome"] | "dismissed"; severity?: Finding["severity"] }) {
+  return (
+    <span className="flag" data-outcome={outcome} data-severity={severity} aria-hidden>
+      {outcome === "ok" && <CheckIcon size={18} weight="bold" />}
+      {outcome === "not_covered" && <MinusIcon size={18} weight="bold" />}
+    </span>
+  );
+}
 
 const SAYS: Record<Finding["outcome"], string> = {
   risk: "worth a look",
@@ -95,7 +102,8 @@ const SAYS: Record<Finding["outcome"], string> = {
   not_covered: "not mentioned, which is normal",
 };
 
-export function PillPack({
+/** Every check at a glance, one flag each. */
+export function Overview({
   findings,
   selected,
   dismissed,
@@ -108,27 +116,24 @@ export function PillPack({
 }) {
   const groups = [...new Set(findings.map((f) => f.group))];
   return (
-    <div className="pack" role="group" aria-label="All checks">
+    <div className="overview" role="group" aria-label="All checks">
       {groups.map((group) => (
-        <div className="pack-row" key={group} role="group" aria-label={group}>
-          <span className="pack-name" aria-hidden>
+        <div className="overview-group" key={group} role="group" aria-label={group}>
+          <span className="overview-name" aria-hidden>
             {group}
           </span>
-          <span className="pack-pockets">
+          <span className="overview-checks">
             {findings
               .filter((f) => f.group === group)
               .map((f) => (
                 <button
                   key={f.check_id}
-                  className="pocket"
-                  data-outcome={dismissed(f.check_id) ? "dismissed" : f.outcome}
-                  data-severity={f.severity}
                   aria-pressed={selected === f.check_id}
                   aria-label={`${f.title}: ${SAYS[f.outcome]}`}
                   title={f.title}
                   onClick={() => onPick(f)}
                 >
-                  <span className="pill" />
+                  <Flag outcome={dismissed(f.check_id) ? "dismissed" : f.outcome} severity={f.severity} />
                 </button>
               ))}
           </span>

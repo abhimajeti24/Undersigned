@@ -2,7 +2,7 @@ import { PaperPlaneRightIcon } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
 import type { Answer, Client, Contract, Evidence } from "./api";
 import { QuoteButton } from "./Reader";
-import { Trouble, Working, messageOf } from "./ui";
+import { Flag, Trouble, Working, messageOf } from "./ui";
 
 type Turn = { question: string; step: string; answer?: Answer; problem?: string };
 
@@ -137,12 +137,12 @@ function AnswerView({ answer, onShow }: { answer: Answer; onShow: (evidence: Evi
     <div className="answer" data-status={answer.status} role="status">
       {answer.status === "not_in_document" && (
         <p className="answer-label">
-          <span className="pill" data-outcome="missing" aria-hidden /> Not in the contract
+          <Flag outcome="missing" /> Not in the contract
         </p>
       )}
       {answer.status === "unverified" && (
         <p className="answer-label">
-          <span className="pill" data-outcome="unchecked" aria-hidden /> We could not prove this
+          <Flag outcome="unchecked" /> We could not prove this
         </p>
       )}
       <p>{answer.text}</p>

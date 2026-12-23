@@ -61,9 +61,29 @@ def test_dates_match_the_calendar_file():
         assert words == f"{day.day} {day:%B %Y}"
 
 
-def test_every_pocket_has_its_finding():
-    pockets = sorted(int(n) for n in re.findall(r'data-pocket="(\d+)"', PAGE))
-    assert pockets == list(range(10))
+def test_every_finding_is_named():
+    for finding in FINDINGS:
+        assert finding["title"].lower() in TEXT.lower()
+
+
+def test_list_next_to_the_pages_follows_the_lease():
+    names = re.findall(r"<li[^>]*>([^<]+)</li>", PAGE[PAGE.index('class="step found"') :])[:9]
+    first_mark = lambda f: f["evidence"]["boxes"][0]
+    in_order = sorted(outcomes("risk"), key=lambda f: (first_mark(f)[0], first_mark(f)[2]))
+    assert names == [f["title"] for f in in_order + outcomes("missing")]
+
+
+def test_findings_stand_under_their_severity():
+    for severity in ("high", "medium", "low"):
+        block = PAGE[PAGE.index(f'<div class="{severity}">') :]
+        block = block[: block.index("\n        </div>")]
+        expected = {f["title"] for f in outcomes("risk") if f["severity"] == severity}
+        assert set(re.findall(r"<h4>([^<]+)</h4>", block)) == expected
+
+
+def test_every_picture_is_there():
+    for address in re.findall(r'(?:src|srcset|href)="(/[^"]+\.\w+)"', PAGE):
+        assert (WEB / address[1:]).exists() or (WEB / "public" / address[1:]).exists(), address
 
 
 def test_house_style():

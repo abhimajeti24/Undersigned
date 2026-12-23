@@ -1,33 +1,25 @@
 @import "../tokens.css";
 
+/* The marker is the same yellow in both themes, always with dark words on it. */
 :root {
   color-scheme: light dark;
-  --bar: var(--green);
-  --on-bar: #fafcfb;
-  --main: var(--green);
-  --on-main: #fafcfb;
-  --ground: var(--foil);
+  --bar: #131a2b;
+  --on-bar: #f4f6fa;
+  --on-mark: #131a2b;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --carton: #12211b;
-    --foil: #0b1612;
-    --foil-deep: #2b4138;
-    --ink: #e8f2ec;
-    --muted: #a5bbb0;
-    --line: #2b4138;
-    --pink-soft: #3b2029;
-    --risk: #ff8db0;
-    --capsule: #e2427a;
-    --amber: #f0b75f;
-    --ok: #6fd1a0;
-    --bar: #0a3425;
-    --main: var(--pink);
-    --on-main: #10261d;
-  }
-  body {
-    accent-color: var(--pink);
+    --paper: #18202f;
+    --desk: #0f1520;
+    --edge: #3a4660;
+    --line: #2c3649;
+    --ink: #e9edf5;
+    --muted: #aab4c6;
+    --mark-soft: #3d3717;
+    --risk: #ff9a8a;
+    --ok: #74d3a4;
+    --bar: #0a0f18;
   }
 }
 
@@ -38,21 +30,18 @@ body,
 }
 
 body {
-  background: var(--ground);
+  background: var(--desk);
 }
 
 h1,
-h2,
-h3 {
-  font-family: var(--head);
-  font-weight: 700;
-  line-height: 1.15;
+h2 {
+  font: 400 2.25rem/1 var(--display);
   text-wrap: balance;
 }
 
-h2 {
-  font-size: 1.75rem;
-  font-stretch: 85%;
+h3 {
+  font: 700 1rem/1.2 var(--head);
+  text-wrap: balance;
 }
 
 h2[tabindex] {
@@ -78,7 +67,7 @@ h2 + p {
   gap: 0.75rem;
 }
 
-/* Controls are capsules. Everything that holds something has a 6px corner. */
+/* Everything has the same small corner, like a cut sheet. */
 
 .btn {
   display: inline-flex;
@@ -88,7 +77,7 @@ h2 + p {
   min-height: 2.75rem;
   padding: 0.5rem 1.25rem;
   border: 1.5px solid var(--ink);
-  border-radius: 99rem;
+  border-radius: 3px;
   background: transparent;
   font-weight: 650;
   line-height: 1.2;
@@ -99,7 +88,7 @@ h2 + p {
 }
 
 .btn:hover {
-  background: var(--pink-soft);
+  background: color-mix(in oklab, var(--ink) 9%, transparent);
 }
 
 .btn:active:not(:disabled) {
@@ -112,13 +101,12 @@ h2 + p {
 }
 
 .btn-main {
-  border-color: var(--main);
-  background: var(--main);
-  color: var(--on-main);
+  background: var(--ink);
+  color: var(--paper);
 }
 
 .btn-main:hover:not(:disabled) {
-  background: color-mix(in oklab, var(--main), var(--ink) 25%);
+  background: color-mix(in oklab, var(--ink) 84%, var(--desk));
 }
 
 .btn-quiet {
@@ -140,7 +128,7 @@ h2 + p {
 .btn[aria-pressed="true"] {
   background: var(--ink);
   border-color: var(--ink);
-  color: var(--carton);
+  color: var(--paper);
 }
 
 .icon-btn {
@@ -150,7 +138,7 @@ h2 + p {
   width: 2.75rem;
   height: 2.75rem;
   border: 0;
-  border-radius: 99rem;
+  border-radius: 3px;
   background: transparent;
   transition: background-color 160ms var(--ease);
 }
@@ -164,154 +152,102 @@ h2 + p {
   cursor: default;
 }
 
-/* Pills. The shape says as much as the colour. */
+/* Flags stick out of a contract where it needs reading. The longer the flag, the worse the clause. */
 
-.pill {
-  display: inline-block;
+.flag {
+  display: inline-grid;
+  align-items: center;
   flex: none;
   width: 1.625rem;
-  height: 0.8125rem;
-  border: 1.5px solid var(--foil-deep);
-  border-radius: 99rem;
 }
 
-.pill[data-outcome="risk"] {
-  border-color: var(--capsule);
-  background: linear-gradient(90deg, var(--capsule) 50%, var(--pink) 50%);
+.flag::before {
+  content: "";
+  width: 100%;
+  height: 0.75rem;
+  border: 1.5px solid var(--muted);
+  border-radius: 2px;
 }
 
-.pill[data-outcome="risk"][data-severity="high"] {
-  background: var(--capsule);
+.flag[data-outcome="risk"]::before {
+  width: 1.125rem;
+  border-color: var(--ink);
+  background: var(--mark);
 }
 
-.pill[data-outcome="risk"][data-severity="low"] {
-  background: var(--pink);
+.flag[data-outcome="risk"][data-severity="high"]::before {
+  width: 100%;
+  border-color: var(--risk);
+  background: var(--risk);
 }
 
-.pill[data-outcome="ok"],
-.pill[data-outcome="not_covered"] {
-  width: 1rem;
-  height: 1rem;
-  margin-inline: 0.3125rem;
-  border-color: var(--ok);
+.flag[data-outcome="risk"][data-severity="low"]::before {
+  width: 0.625rem;
 }
 
-.pill[data-outcome="ok"] {
-  background: linear-gradient(90deg, var(--ok) 42%, var(--carton) 42% 58%, var(--ok) 58%);
+.flag[data-outcome="missing"]::before {
+  border: 1.5px dashed var(--ink);
 }
 
-.pill[data-outcome="missing"] {
-  border: 1.5px dashed var(--capsule);
-}
-
-.pill[data-outcome="unchecked"] {
-  border-color: var(--muted);
+.flag[data-outcome="unchecked"]::before {
   background: repeating-linear-gradient(135deg, var(--muted) 0 1.5px, transparent 1.5px 5px);
 }
 
-.pill[data-outcome="dismissed"] {
-  border-color: var(--muted);
+.flag:has(svg)::before {
+  content: none;
 }
 
-/* The pack */
+.flag svg {
+  color: var(--ok);
+}
 
-.pack {
+/* Every check at a glance */
+
+.overview {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: fit-content(11rem) 1fr;
+  column-gap: 0.5rem;
   margin-top: 1rem;
-  border-radius: 6px;
-  background: var(--foil);
+  border-radius: 3px;
+  background: var(--desk);
 }
 
-.pack-row {
-  padding: 0.625rem 0.75rem 0.5rem;
-}
-
-.pack-row:nth-child(even) {
-  border-left: 1.5px dashed var(--foil-deep);
-}
-
-.pack-row:nth-child(n + 3) {
-  border-top: 1.5px dashed var(--foil-deep);
-}
-
-.pack-row:last-child:nth-child(odd) {
-  grid-column: 1 / -1;
-}
-
-.pack-name {
-  font-size: 0.875rem;
-  font-weight: 600;
-}
-
-.pack-pockets {
+.overview-group {
   display: grid;
-  grid-auto-columns: minmax(0, 2.75rem);
-  grid-auto-flow: column;
-  gap: 0.25rem;
-  margin: 0.25rem 0 0 -0.375rem;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  padding-left: 0.875rem;
 }
 
-.pocket {
+.overview-name {
+  font: 600 0.9375rem/1.2 var(--head);
+}
+
+.overview-checks {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.overview button {
   display: grid;
   place-items: center;
-  height: 2rem;
+  width: 2.75rem;
+  height: 2.5rem;
   padding: 0;
   border: 0;
-  border-radius: 99rem;
-  background: color-mix(in oklab, var(--carton) 55%, transparent);
-  box-shadow: inset 0 2px 3px color-mix(in oklab, var(--ink) 16%, transparent);
+  border-radius: 3px;
+  background: transparent;
   transition: background-color 160ms var(--ease);
 }
 
-.pocket:hover {
-  background: var(--carton);
+.overview button:hover {
+  background: color-mix(in oklab, var(--ink) 9%, transparent);
 }
 
-.pocket[aria-pressed="true"] {
-  background: var(--carton);
-  outline: 2px solid var(--ink);
-  outline-offset: 0;
-}
-
-.pocket[aria-pressed="true"]:focus-visible {
-  outline: 3px solid var(--capsule);
-}
-
-.pocket .pill {
-  border-color: var(--muted);
-}
-
-.pocket[data-outcome="risk"] .pill {
-  border-color: var(--capsule);
-  background: linear-gradient(90deg, var(--capsule) 50%, var(--pink) 50%);
-}
-
-.pocket[data-outcome="risk"][data-severity="high"] .pill {
-  background: var(--capsule);
-}
-
-.pocket[data-outcome="risk"][data-severity="low"] .pill {
-  background: var(--pink);
-}
-
-.pocket[data-outcome="ok"] .pill,
-.pocket[data-outcome="not_covered"] .pill {
-  width: 1rem;
-  height: 1rem;
-  border-color: var(--ok);
-}
-
-.pocket[data-outcome="ok"] .pill {
-  background: linear-gradient(90deg, var(--ok) 42%, var(--carton) 42% 58%, var(--ok) 58%);
-}
-
-.pocket[data-outcome="missing"] .pill {
-  border: 1.5px dashed var(--capsule);
-}
-
-.pocket[data-outcome="unchecked"] .pill {
-  background: repeating-linear-gradient(135deg, var(--muted) 0 1.5px, transparent 1.5px 5px);
+.overview button[aria-pressed="true"] {
+  background: var(--paper);
+  box-shadow: inset 0 0 0 2px var(--ink);
 }
 
 /* Messages */
@@ -321,8 +257,8 @@ h2 + p {
   align-items: center;
   gap: 0.75rem;
   padding: 0.75rem 1rem;
-  border-radius: 6px;
-  background: var(--pink-soft);
+  border: 1.5px solid var(--risk);
+  border-radius: 3px;
 }
 
 .trouble svg {
@@ -342,22 +278,23 @@ h2 + p {
   font-weight: 600;
 }
 
-.working-pill {
-  width: 2rem;
-  height: 1rem;
-  border-radius: 99rem;
-  background: linear-gradient(90deg, var(--capsule) 0 33%, var(--pink) 33% 66%, var(--capsule) 66%) 0 0 / 300% 100%;
+/* A highlighter going over a line, again and again. */
+.working-line {
+  width: 2.5rem;
+  height: 0.875rem;
+  border-radius: 2px;
+  background: linear-gradient(var(--mark), var(--mark)) no-repeat 0 0 / 100% 100% var(--edge);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .working-pill {
+  .working-line {
     animation: fill 1.6s var(--ease) infinite;
   }
 }
 
 @keyframes fill {
-  to {
-    background-position: 100% 0;
+  from {
+    background-size: 0 100%;
   }
 }
 
@@ -374,15 +311,14 @@ h2 + p {
 }
 
 .bar :focus-visible {
-  outline-color: var(--pink);
+  outline-color: var(--on-bar);
 }
 
 .bar h1 {
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  font-size: 1.125rem;
-  font-stretch: 90%;
+  font: 650 1.125rem/1.3 var(--head);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -393,7 +329,6 @@ h2 + p {
 
 .sample-note a {
   margin-left: 0.5rem;
-  color: var(--pink);
   font-weight: 650;
 }
 
@@ -403,8 +338,7 @@ h2 + p {
 
 .wordmark {
   flex: 1;
-  color: var(--pink);
-  font: 400 1.25rem/1 var(--display);
+  font: 400 1.625rem/1 var(--display);
   text-decoration: none;
 }
 
@@ -459,8 +393,8 @@ h2 + p {
   min-height: 2.25rem;
   padding: 0.25rem 0.875rem;
   overflow: hidden;
-  border: 1.5px solid var(--foil-deep);
-  border-radius: 99rem;
+  border: 1.5px solid var(--edge);
+  border-radius: 3px;
   background: transparent;
   font-size: 0.875rem;
   text-overflow: ellipsis;
@@ -470,14 +404,14 @@ h2 + p {
 .versions button[aria-pressed="true"] {
   border-color: var(--ink);
   background: var(--ink);
-  color: var(--carton);
+  color: var(--paper);
 }
 
 .pages {
   position: relative;
   overflow: auto;
   padding: 0 1rem 2rem;
-  scrollbar-color: var(--foil-deep) transparent;
+  scrollbar-color: var(--edge) transparent;
 }
 
 .pages:focus-visible {
@@ -491,7 +425,7 @@ h2 + p {
 .sheet {
   position: relative;
   background: #fff;
-  box-shadow: 0 6px 20px -8px rgb(16 38 29 / 0.35);
+  box-shadow: 0 6px 20px -8px rgb(19 26 43 / 0.35);
 }
 
 .sheet img {
@@ -506,19 +440,24 @@ h2 + p {
   text-align: center;
 }
 
+/* The pages are white in both themes, so the marks on them keep their own colours. */
 .mark {
   position: absolute;
-  border-bottom: 2px solid #b3154a;
+  box-sizing: content-box;
+  padding-bottom: 2px; /* keeps the line off the letters */
+  border-bottom: 2px solid #8a6d00;
+  background: #fff1b5;
   cursor: pointer;
   mix-blend-mode: multiply;
 }
 
 .mark[data-tone="ok"] {
-  border-bottom: 2px dotted #1c7a4d;
+  border-bottom: 2px dotted #1d6b4a;
+  background: none;
 }
 
 .mark:hover {
-  background: #fbe3ea;
+  background: #ffe88a;
 }
 
 .highlight {
@@ -526,10 +465,31 @@ h2 + p {
   margin: -0.15% -0.4%;
   padding: 0.15% 0.4%;
   box-sizing: content-box;
-  border-radius: 2px;
-  background: #f7a8c1;
+  background: #ffdc4e;
   mix-blend-mode: multiply;
   pointer-events: none;
+}
+
+/* The same flags as in the list, on the edge of the page */
+.page-flag {
+  position: absolute;
+  left: 100%;
+  width: 1rem;
+  height: 0.875rem;
+  margin: -0.0625rem 0 0 -0.375rem;
+  border-radius: 0 2px 2px 0;
+  background: #ffdc4e;
+  box-shadow: 0 2px 4px -1px rgb(19 26 43 / 0.4);
+  cursor: pointer;
+}
+
+.page-flag[data-severity="high"] {
+  width: 1.375rem;
+  background: #c22a1a;
+}
+
+.page-flag[data-severity="low"] {
+  width: 0.75rem;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -553,40 +513,40 @@ h2 + p {
   display: grid;
   grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
   min-width: 0;
-  background: var(--carton);
+  background: var(--paper);
 }
 
 .tabs {
   display: flex;
   gap: 0.25rem;
-  padding: 0.625rem 1.25rem;
-  border-bottom: 1.5px dashed var(--foil-deep);
+  padding: 0 1.25rem;
+  border-bottom: 1px solid var(--line);
 }
 
 .tabs button {
   flex: 1;
-  min-height: 2.75rem;
+  min-height: 3.25rem;
   padding: 0.25rem 0.75rem;
   border: 0;
-  border-radius: 99rem;
   background: transparent;
-  font-weight: 650;
-  transition: background-color 160ms var(--ease);
+  color: var(--muted);
+  font: 650 1.0625rem/1 var(--head);
+  transition: color 160ms var(--ease);
 }
 
 .tabs button:hover {
-  background: var(--foil);
+  color: var(--ink);
 }
 
 .tabs button[aria-current] {
-  background: var(--main);
-  color: var(--on-main);
+  box-shadow: inset 0 -4px var(--ink);
+  color: var(--ink);
 }
 
 .panel-body {
   overflow: auto;
   padding: 1.5rem 1.25rem 0;
-  scrollbar-color: var(--foil-deep) transparent;
+  scrollbar-color: var(--edge) transparent;
 }
 
 .panel-body > div {
@@ -618,8 +578,8 @@ h2 + p {
   gap: 0.375rem 1rem;
   margin: auto -1.25rem 0;
   padding: 0.75rem 1.25rem max(0.75rem, env(safe-area-inset-bottom));
-  border-top: 1.5px dashed var(--foil-deep);
-  background: var(--carton);
+  border-top: 1px solid var(--line);
+  background: var(--paper);
 }
 
 .foot-note {
@@ -653,14 +613,14 @@ legend {
   gap: 0.75rem;
   min-height: 3rem;
   padding: 0.5rem 1.25rem;
-  border: 1.5px solid var(--foil-deep);
-  border-radius: 99rem;
+  border: 1.5px solid var(--edge);
+  border-radius: 3px;
   cursor: pointer;
 }
 
 .choice:has(:checked) {
   border-color: var(--ink);
-  background: var(--pink-soft);
+  background: var(--desk);
 }
 
 input[type="radio"],
@@ -681,15 +641,6 @@ input[type="checkbox"] {
   gap: 0.75rem;
   min-height: 2.75rem;
   font-weight: 600;
-}
-
-.progress .pill {
-  background: var(--foil);
-}
-
-.progress [data-done="true"] .pill {
-  border-color: var(--capsule);
-  background: linear-gradient(90deg, var(--capsule) 50%, var(--pink) 50%);
 }
 
 .progress-state {
@@ -716,7 +667,7 @@ input[type="checkbox"] {
   min-height: 3.25rem;
   padding: 0.625rem 0;
   border: 0;
-  border-radius: 6px;
+  border-radius: 3px;
   background: transparent;
   text-align: left;
 }
@@ -754,7 +705,6 @@ input[type="checkbox"] {
 .findings-label {
   padding-bottom: 0.375rem;
   font-size: 1.125rem;
-  font-stretch: 90%;
 }
 
 .suggestion {
@@ -763,22 +713,26 @@ input[type="checkbox"] {
 
 .quote {
   display: grid;
-  gap: 0.375rem;
+  gap: 0.5rem;
+  justify-items: start;
   width: 100%;
-  padding: 0.75rem 1rem;
+  padding: 0;
   border: 0;
-  border-radius: 6px;
-  background: var(--pink-soft);
+  background: transparent;
   text-align: left;
-  transition: background-color 160ms var(--ease);
-}
-
-.quote:hover {
-  background: color-mix(in oklab, var(--pink-soft), var(--pink) 45%);
 }
 
 .quote q {
-  line-height: 1.45;
+  padding: 0.12em 0.3em;
+  background: var(--mark);
+  color: var(--on-mark);
+  line-height: 1.6;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.quote:hover .quote-place {
+  text-decoration-thickness: 0.16em;
 }
 
 .quote-place {
@@ -807,7 +761,6 @@ input[type="checkbox"] {
 .turns h3 {
   margin-bottom: 0.625rem;
   font-size: 1.25rem;
-  font-stretch: 90%;
 }
 
 .answer {
@@ -832,8 +785,8 @@ input[type="checkbox"] {
 .chip {
   min-height: 2.75rem;
   padding: 0.5rem 1.125rem;
-  border: 1.5px solid var(--foil-deep);
-  border-radius: 1.375rem;
+  border: 1.5px solid var(--edge);
+  border-radius: 3px;
   background: transparent;
   text-align: left;
   transition: border-color 160ms var(--ease);
@@ -865,8 +818,8 @@ select {
   min-height: 2.75rem;
   padding: 0.5rem 1.125rem;
   border: 1.5px solid var(--muted);
-  border-radius: 99rem;
-  background: var(--carton);
+  border-radius: 3px;
+  background: var(--paper);
 }
 
 input:disabled {
@@ -965,7 +918,7 @@ input:disabled {
 }
 
 ins {
-  background: var(--pink-soft);
+  background: var(--mark-soft);
   color: var(--ink);
   font-weight: 600;
   text-decoration: none;
@@ -985,7 +938,6 @@ del {
 
 .dates h3 {
   font-size: 1.125rem;
-  font-stretch: 90%;
 }
 
 .anchors {
@@ -1026,13 +978,12 @@ del {
 }
 
 .deadline > span,
-.waiting > span:not(.pill) {
+.waiting > span:not(.flag) {
   display: grid;
 }
 
 .deadline time {
   font: 700 1.25rem/1.2 var(--head);
-  font-stretch: 90%;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1041,8 +992,6 @@ del {
   width: auto;
   min-height: 2.75rem;
   margin-left: 2.375rem;
-  padding: 0 1rem;
-  border-radius: 99rem;
   align-items: center;
 }
 
@@ -1050,7 +999,7 @@ del {
   grid-column: 1 / -1;
 }
 
-.waiting .pill {
+.waiting .flag {
   margin-top: 0.375rem;
 }
 
@@ -1066,9 +1015,8 @@ del {
 
 .library h1,
 .plain h1 {
-  font-size: clamp(2rem, 6vw, 3rem);
-  font-stretch: 85%;
-  line-height: 1.05;
+  font-size: clamp(2.75rem, 7vw, 4rem);
+  line-height: 0.95;
 }
 
 .welcome {
@@ -1098,16 +1046,16 @@ del {
   min-height: 8rem;
   padding: 1.5rem 2rem;
   border: 2px dashed var(--muted);
-  border-radius: 6px;
-  background: var(--carton);
+  border-radius: 3px;
+  background: var(--paper);
   cursor: pointer;
   transition: background-color 160ms var(--ease);
 }
 
 .drop:hover,
 .drop[data-over="true"] {
-  border-color: var(--risk);
-  background: var(--pink-soft);
+  border-color: var(--ink);
+  background: color-mix(in oklab, var(--ink) 5%, var(--paper));
 }
 
 .drop:has(:focus-visible) {
@@ -1123,13 +1071,12 @@ del {
 
 .drop strong {
   display: block;
-  font: 700 1.375rem/1.2 var(--head);
-  font-stretch: 90%;
+  font: 700 1.25rem/1.2 var(--head);
 }
 
 .contracts {
-  border-radius: 6px;
-  background: var(--carton);
+  border-radius: 3px;
+  background: var(--paper);
 }
 
 .contracts li {
@@ -1140,7 +1087,7 @@ del {
 }
 
 .contracts li + li {
-  border-top: 1.5px dashed var(--foil-deep);
+  border-top: 1px solid var(--line);
 }
 
 .contracts a {
@@ -1174,7 +1121,7 @@ del {
   gap: 0.5rem;
   min-height: 2.75rem;
   padding: 0 0.75rem;
-  border-radius: 99rem;
+  border-radius: 3px;
   cursor: pointer;
   list-style: none;
 }
@@ -1190,23 +1137,23 @@ del {
   display: grid;
   width: 13rem;
   padding: 0.375rem;
-  border-radius: 6px;
-  background: var(--carton);
+  border-radius: 3px;
+  background: var(--paper);
   color: var(--ink);
-  box-shadow: 0 12px 32px -8px rgb(16 38 29 / 0.45);
+  box-shadow: 0 12px 32px -8px rgb(19 26 43 / 0.45);
 }
 
 .menu > div button {
   min-height: 2.75rem;
   padding: 0 0.75rem;
   border: 0;
-  border-radius: 4px;
+  border-radius: 3px;
   background: transparent;
   text-align: left;
 }
 
 .menu > div button:hover {
-  background: var(--foil);
+  background: var(--desk);
 }
 
 .danger {
@@ -1217,18 +1164,18 @@ dialog {
   width: min(27rem, calc(100vw - 2rem));
   padding: 1.75rem;
   border: 0;
-  border-radius: 6px;
-  background: var(--carton);
+  border-radius: 3px;
+  background: var(--paper);
   color: var(--ink);
   overflow-wrap: anywhere;
 }
 
 dialog::backdrop {
-  background: rgb(16 38 29 / 0.6);
+  background: rgb(19 26 43 / 0.6);
 }
 
 dialog h2 {
-  font-size: 1.5rem;
+  font-size: 2rem;
 }
 
 dialog .row {
@@ -1253,7 +1200,7 @@ dialog .row {
     display: block;
     height: auto;
     min-height: 100dvh;
-    background: var(--carton);
+    background: var(--paper);
   }
 
   .desk > .bar {
@@ -1276,8 +1223,8 @@ dialog .row {
     position: sticky;
     top: 0;
     z-index: 2;
-    padding: 0.5rem 0.75rem;
-    background: var(--carton);
+    padding: 0 0.75rem;
+    background: var(--paper);
   }
 
   .panel-body {
@@ -1303,7 +1250,7 @@ dialog .row {
     inset: 0;
     z-index: 3;
     display: grid;
-    background: var(--ground);
+    background: var(--desk);
   }
 
   .reader-bar {
@@ -1318,33 +1265,12 @@ dialog .row {
     padding-inline: 0.5rem;
   }
 
-  .pack {
-    grid-template-columns: 1fr;
-  }
-
-  .pack-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding-block: 0.25rem;
-  }
-
-  .pack-row:nth-child(even) {
-    border-left: 0;
-  }
-
-  .pack-row + .pack-row {
-    border-top: 1.5px dashed var(--foil-deep);
-  }
-
-  .pack-pockets {
-    grid-auto-columns: 2.75rem;
-    margin: 0;
-  }
-
-  .pocket {
+  .overview button {
     height: 2.75rem;
-    background-clip: content-box;
+  }
+
+  .page-flag {
+    margin-left: -0.5rem;
   }
 
   .finding h3 button {

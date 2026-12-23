@@ -3,15 +3,15 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Undersigned: every contract has side effects</title>
+    <title>Undersigned: read here before you sign here</title>
     <meta
       name="description"
-      content="Undersigned reads your lease or job offer, finds the clauses that can hurt you, and shows you the exact words."
+      content="Undersigned reads your lease or job offer, marks the clauses that can hurt you, and explains them in plain words."
     />
-    <meta name="theme-color" content="#f3b9cb" />
+    <meta name="theme-color" content="#ffdc4e" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Every contract has side effects." />
-    <meta property="og:description" content="Undersigned finds the clauses that can hurt you, and shows you the exact words." />
+    <meta property="og:title" content="Read here before you sign here." />
+    <meta property="og:description" content="Undersigned marks the clauses that can hurt you, and explains them in plain words." />
     <meta property="og:image" content="/og.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
@@ -25,121 +25,137 @@
       <a class="brand" href="/"><img src="/icon.svg" alt="" width="32" height="32" />Undersigned</a>
       <nav aria-label="On this page">
         <a href="#findings">What it finds</a>
-        <a href="#box">How it checks</a>
-        <a href="#storage">Privacy</a>
+        <a href="#terms">How it checks</a>
+        <a href="#privacy">Privacy</a>
       </nav>
-      <a class="pill quiet" href="/app">Check my contract</a>
+      <a class="btn quiet" href="/app">Check my contract</a>
     </header>
 
     <main id="main">
-      <section class="hero" aria-labelledby="title">
-        <div class="stage">
-          <div class="pack">
-            <img src="/src/landing/poster.webp" alt="A blister pack of ten capsules. Each one is named after a clause in a lease, and one pocket is empty." width="1300" height="1700" fetchpriority="high" />
-          </div>
-          <div class="pitch">
-            <h1 id="title">Every contract has side effects.</h1>
-            <p>Undersigned reads your lease or job offer, finds the clauses that can hurt you, and shows you the exact words.</p>
+      <div class="story">
+        <div class="scene" aria-hidden="true"></div>
+
+        <section class="step pitch" aria-labelledby="title">
+          <picture class="still">
+            <source media="(max-width: 860px)" srcset="/src/landing/stack-phone.webp" width="780" height="1800" />
+            <img src="/src/landing/stack.webp" alt="A lease of three pages with a red flag that says Sign here." width="2160" height="1350" fetchpriority="high" />
+          </picture>
+          <div class="copy">
+            <h1 id="title">Read here before you sign here.</h1>
+            <p>Undersigned reads your lease or job offer, marks the clauses that can hurt you, and explains them in plain words.</p>
             <div class="actions">
-              <a class="pill" href="/sample">Open the sample</a>
-              <a class="pill quiet" href="/app">Check my contract</a>
+              <a class="btn" href="/sample">Open the sample</a>
+              <a class="btn quiet" href="/app">Check my contract</a>
             </div>
           </div>
-          <p class="tally" aria-hidden="true"><b>Eight clauses to raise.</b> <span>One that isn't there.</span></p>
-          <div class="popped" role="status"></div>
-        </div>
-      </section>
+        </section>
 
-      <section class="leaflet" aria-labelledby="leaflet-title">
-        <div class="desk">
-          <div class="words">
-            <h2 id="leaflet-title">The trouble is one line long.</h2>
-            <p>This is page one of our sample lease. Undersigned reads all of it, then points at the words that matter.</p>
+        <section class="step found" aria-labelledby="found-title">
+          <picture class="still">
+            <source media="(max-width: 860px)" srcset="/src/landing/pages-phone.webp" width="780" height="1688" />
+            <img src="/src/landing/pages.webp" alt="The first two pages of the lease with eight clauses highlighted in yellow." width="2160" height="1350" loading="lazy" />
+          </picture>
+          <div class="copy">
+            <h2 id="found-title">Eight clauses to raise. <span>One that isn't there.</span></h2>
+            <ol>
+              <li>Automatic renewal</li>
+              <li>Rent increases</li>
+              <li>Fees and penalties</li>
+              <li>Getting your deposit back</li>
+              <li>Leaving early</li>
+              <li>Landlord visits</li>
+              <li>Paying for housemates</li>
+              <li>Rights you give up</li>
+              <li class="missing">Being asked to leave</li>
+            </ol>
+          </div>
+        </section>
+
+        <section class="step line" aria-labelledby="line-title">
+          <picture class="still">
+            <source media="(max-width: 860px)" srcset="/src/landing/close-phone.webp" width="780" height="1688" />
+            <img src="/src/landing/close.webp" alt="Clause 3.2 of the lease, highlighted." width="2160" height="1350" loading="lazy" />
+          </picture>
+          <div class="copy">
+            <h2 id="line-title">The trouble is one line long.</h2>
             <blockquote>
               <p class="quoted">“The Landlord may increase the rent at any time by giving the Tenant 14 days' written notice.”</p>
-              <p class="plain">Your rent can go up whenever the landlord likes, by any amount, with two weeks' warning.</p>
             </blockquote>
+            <p class="plain">Your rent can go up whenever the landlord likes, by any amount, with two weeks' warning.</p>
           </div>
-          <div class="paper" role="img" aria-label="Page one of the sample lease, unfolding, with clause 3.2 highlighted">
-            <div class="fold" style="--n: 0"><i></i>
-              <div class="fold" style="--n: 1"><i></i>
-                <div class="fold" style="--n: 2"><i></i><mark></mark>
-                  <div class="fold" style="--n: 3"><i></i>
-                    <div class="fold" style="--n: 4"><i></i></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+        </section>
+      </div>
 
       <section class="findings" id="findings" aria-labelledby="findings-title">
-        <div class="sheet">
-          <div class="intro">
-            <h2 id="findings-title">Possible side effects</h2>
-            <p>Found in the sample lease. The bigger the type, the bigger the problem.</p>
-          </div>
-          <div class="serious">
-            <h3>Raise these before you sign</h3>
-            <article data-pocket="0">
-              <h4>Rent increases</h4>
-              <p>Your rent can go up whenever the landlord likes, by any amount, with two weeks' warning.</p>
-            </article>
-            <article data-pocket="1">
-              <h4>Getting your deposit back</h4>
-              <p>The landlord alone decides what to keep. The lease also gives no date for returning the rest.</p>
-            </article>
-            <article data-pocket="2">
-              <h4>Leaving early</h4>
-              <p>If you move out early, you owe rent for every month left, even after someone else moves in.</p>
-            </article>
-          </div>
-          <div class="common">
-            <h3>Worth asking about</h3>
-            <article data-pocket="3">
-              <h4>Automatic renewal</h4>
-              <p>Say nothing and you are signed up for another full year. You have to speak up two months before the end.</p>
-            </article>
-            <article data-pocket="6">
-              <h4>Fees and penalties</h4>
-              <p>Rent that is ten days late could cost you £250 on top. There is no upper limit.</p>
-            </article>
-            <article data-pocket="4">
-              <h4>Landlord visits</h4>
-              <p>They can come in at any reasonable time and do not have to warn you first.</p>
-            </article>
-            <article data-pocket="5">
-              <h4>Paying for housemates</h4>
-              <p>If your flatmate stops paying, the landlord can ask you for all £1,240.</p>
-            </article>
-          </div>
-          <div class="rare">
+        <h2 id="findings-title">Worst first, in plain words.</h2>
+
+        <div class="high">
+          <h3>Could cost you a lot</h3>
+          <article>
+            <h4>Rent increases</h4>
+            <p>Your rent can go up whenever the landlord likes, by any amount, with two weeks' warning.</p>
+          </article>
+          <article>
+            <h4>Getting your deposit back</h4>
+            <p>The landlord alone decides what to keep. The lease also gives no date for returning the rest.</p>
+          </article>
+          <article>
+            <h4>Leaving early</h4>
+            <p>If you move out early, you owe rent for every month left, even after someone else moves in.</p>
+          </article>
+        </div>
+
+        <div class="medium">
+          <h3>Worth raising</h3>
+          <article>
+            <h4>Automatic renewal</h4>
+            <p>Say nothing and you are signed up for another full year. You have to speak up two months before the end.</p>
+          </article>
+          <article>
+            <h4>Fees and penalties</h4>
+            <p>Rent that is ten days late could cost you £250 on top. There is no upper limit.</p>
+          </article>
+          <article>
+            <h4>Landlord visits</h4>
+            <p>They can come in at any reasonable time and do not have to warn you first.</p>
+          </article>
+          <article>
+            <h4>Paying for housemates</h4>
+            <p>If your flatmate stops paying, the landlord can ask you for all £1,240.</p>
+          </article>
+        </div>
+
+        <div class="low">
+          <article>
             <h3>Good to know</h3>
-            <article data-pocket="8">
-              <h4>Rights you give up</h4>
-              <p>If a leak the landlord ignored ruins your laptop, this says it is not their problem.</p>
-            </article>
-            <article data-pocket="9">
-              <h4>Repairs</h4>
-              <p>The landlord fixes the building, heating and hot water, and must start urgent repairs within 48 hours.</p>
-            </article>
-            <article>
-              <h4>Changes after signing</h4>
-              <p>Nothing in the lease can change unless you sign it too.</p>
-            </article>
+            <h4>Rights you give up</h4>
+            <p>If a leak the landlord ignored ruins your laptop, this says it is not their problem.</p>
+          </article>
+          <div>
+            <h3>Looks fine</h3>
+            <p>Bills and running costs, repairs, rules on how you live, and changes after signing.</p>
           </div>
+        </div>
+
+        <div class="absent">
+          <h2>It also tells you what's missing.</h2>
+          <p>The lease never says when the landlord can ask you to leave, or how much notice you would get.</p>
         </div>
       </section>
 
-      <section class="gap" aria-labelledby="gap-title">
-        <div class="words" data-pocket="7">
-          <h2 id="gap-title">It also tells you what's missing.</h2>
-          <h3 class="sr-only">Being asked to leave</h3>
-          <p>The lease never says when the landlord can ask you to leave, or how much notice you would get.</p>
-          <p class="aside">When the answer isn't in your contract, Undersigned says so. It doesn't guess.</p>
-        </div>
-        <img src="/src/landing/gap.webp" alt="Close view of the pack. The pocket marked Being asked to leave has no capsule in it." width="2200" height="1240" loading="lazy" />
+      <section class="ask" aria-labelledby="ask-title">
+        <h2 id="ask-title">Ask, and see the exact words.</h2>
+        <p>Every quote is looked up in your file before you see it. If the contract doesn't say, Undersigned tells you so and doesn't guess.</p>
+        <picture>
+          <source media="(max-width: 860px)" srcset="/src/landing/ask-phone.webp" width="780" height="1400" />
+          <img
+            src="/src/landing/ask.webp"
+            alt="The app with the sample lease open. The question is: Can I leave before the year is up? The answer says yes, but it is expensive, and quotes clause 6.1, which is highlighted on the page next to it."
+            width="2080"
+            height="1300"
+            loading="lazy"
+          />
+        </picture>
       </section>
 
       <section class="compare" aria-labelledby="compare-title">
@@ -195,36 +211,65 @@
         </ol>
       </section>
 
-      <section class="box" id="box" aria-labelledby="box-title">
-        <h2 id="box-title">Read the box, too.</h2>
-        <div class="net">
-          <div class="panel top"><h3>Directions</h3><p>Upload a PDF. Say whether it is a lease or a job offer. Read what it found, then choose what to raise.</p></div>
-          <div class="panel face"><h3>Active ingredients</h3>
-            <dl>
-              <dt>Claude, an AI model</dt>
-              <dd>Reads the clauses and explains them in plain words.</dd>
-              <dt>Ordinary code</dt>
-              <dd>Finds the passages, compares drafts and works out dates. It also looks up every quote in your file. A quote that isn't there is never shown.</dd>
-            </dl>
-          </div>
-          <div class="panel spine" aria-hidden="true"><span>Undersigned</span></div>
-          <div class="panel back" id="storage"><h3>How to store</h3>
-            <p>Only your account can open your contract. Delete it, or your whole account, whenever you like.</p>
-            <p>Anthropic, the company that runs the AI model, may keep the text for up to 30 days, or longer if its safety checks flag it.</p>
-          </div>
-          <div class="panel foot"><h3>Warnings</h3><p>This is a reading aid, not legal advice, and it can be wrong. If a lot depends on it, ask a lawyer.</p></div>
+      <section class="terms" id="terms" aria-labelledby="terms-title">
+        <div class="sheet">
+          <h2 id="terms-title">Now read ours.</h2>
+          <ol>
+            <li>
+              <h3>What you do</h3>
+              <ol>
+                <li>Upload a PDF of a lease or a job offer, and say which one it is.</li>
+                <li>Read what was found, then decide what to raise. Nothing is sent to the other side.</li>
+              </ol>
+            </li>
+            <li>
+              <h3>What the AI does</h3>
+              <ol>
+                <li>Claude, an AI model, reads the clauses and explains them in plain words.</li>
+              </ol>
+            </li>
+            <li>
+              <h3>What ordinary code does</h3>
+              <ol>
+                <li>It finds the passages, compares drafts and works out dates.</li>
+                <li>It looks up every quote in your file. <mark>A quote that isn't there is never shown.</mark></li>
+              </ol>
+            </li>
+            <li id="privacy">
+              <h3>What happens to your contract</h3>
+              <ol>
+                <li>Only your account can open it. Delete it, or your whole account, whenever you like.</li>
+                <li><mark>Anthropic, the company that runs the AI model, may keep the text for up to 30 days, or longer if its safety checks flag it.</mark></li>
+              </ol>
+            </li>
+            <li>
+              <h3>What this is not</h3>
+              <ol>
+                <li><mark>This is a reading aid, not legal advice, and it can be wrong.</mark> If a lot depends on it, ask a lawyer.</li>
+              </ol>
+            </li>
+          </ol>
         </div>
       </section>
 
       <section class="last" aria-labelledby="last-title">
-        <img src="/src/landing/box.webp" alt="The Undersigned carton with the pack sliding out and one capsule beside it" width="2200" height="1700" loading="lazy" />
         <div class="words">
-          <h2 id="last-title">Read the leaflet before you sign.</h2>
+          <h2 id="last-title">Sign it, change it or walk away.</h2>
           <div class="actions">
-            <a class="pill" href="/sample">Open the sample</a>
-            <a class="pill quiet" href="/app">Check my contract</a>
+            <a class="btn" href="/sample">Open the sample</a>
+            <a class="btn quiet" href="/app">Check my contract</a>
           </div>
         </div>
+        <picture>
+          <source media="(max-width: 860px)" srcset="/src/landing/unsigned-phone.webp" width="860" height="817" />
+          <img
+            src="/src/landing/unsigned.webp"
+            alt="The last lines of the lease. The tenant's signature line is still empty, with a red flag next to it and a pen lying on the paper."
+            width="2000"
+            height="1900"
+            loading="lazy"
+          />
+        </picture>
       </section>
     </main>
 

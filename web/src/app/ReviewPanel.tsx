@@ -2,7 +2,7 @@ import { CheckIcon, CopyIcon } from "@phosphor-icons/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Problem, type Client, type Contract, type Finding, type Review, type ReviewEvent } from "./api";
 import { QuoteButton } from "./Reader";
-import { PillPack, Trouble, Working, messageOf, plural } from "./ui";
+import { Flag, Overview, Trouble, Working, messageOf, plural } from "./ui";
 
 const needsAnswer = (f: Finding) => f.outcome !== "ok" && f.outcome !== "not_covered";
 const LEVEL = { high: "Could cost you a lot", medium: "Worth raising", low: "Good to know" };
@@ -135,8 +135,8 @@ export function ReviewPanel(props: Props) {
         <p>Each part is checked separately. You can close this page. The work is saved as it goes.</p>
         <ul className="progress">
           {groups.map((g) => (
-            <li key={g.name} data-done={g.done}>
-              <span className="pill" aria-hidden />
+            <li key={g.name}>
+              <Flag outcome={g.done ? "ok" : "dismissed"} />
               {g.name}
               <span className="progress-state">{g.done ? "Checked" : "Reading"}</span>
             </li>
@@ -307,7 +307,7 @@ function Findings({ client, review, picked, onPick, onReview, onDecided }: Props
             ? "This is your final list. Send it to the other side, or take it to an adviser."
             : `${missing ? `${plural(missing, "clause is", "clauses are")} missing. ` : ""}${plural(fine.length, "check looks", "checks look")} fine. Decide what matters to you.`}
         </p>
-        <PillPack
+        <Overview
           findings={review.findings}
           selected={picked}
           dismissed={(id) => decisions[id] === false}
@@ -393,12 +393,7 @@ function FindingRow({
     <li className="finding" data-check={f.check_id} data-open={open} data-outcome={f.outcome}>
       <h3>
         <button aria-expanded={open} aria-controls={body} onClick={onOpen}>
-          <span
-            className="pill"
-            data-outcome={decision === false ? "dismissed" : f.outcome}
-            data-severity={f.severity}
-            aria-hidden
-          />
+          <Flag outcome={decision === false ? "dismissed" : f.outcome} severity={f.severity} />
           <span className="finding-title">{f.title}</span>
           <span className="finding-tag">
             {decision === undefined ? tag : decision ? "Raising it" : "Not a concern"}

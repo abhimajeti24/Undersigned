@@ -1,22 +1,19 @@
-/* The medicine box: green carton, pink capsules, foil. Shared by the product and the landing page. */
+/* Paper, ink and one yellow that always means "read this". Shared by the product and the landing page. */
 :root {
-  --display: "Special Gothic Expanded One", "Arial Black", sans-serif;
+  --display: "Special Gothic Condensed One", "Arial Narrow", sans-serif;
   --head: "Special Gothic Variable", "Arial Narrow", sans-serif;
   --body: "Atkinson Hyperlegible Next Variable", Verdana, sans-serif;
 
-  --carton: #fafcfb;
-  --foil: #dfe8e3;
-  --foil-deep: #c3d1ca;
-  --ink: #10261d;
-  --muted: #43594f;
-  --line: #c3d1ca;
-  --green: #0e4b36;
-  --pink: #f3b9cb;
-  --pink-soft: #fbe3ea;
-  --risk: #b3154a; /* words */
-  --capsule: #b3154a; /* shapes */
-  --amber: #7d4a00;
-  --ok: #1c7a4d;
+  --paper: #fcfdfe;
+  --desk: #e6eaf0;
+  --edge: #c3cad6;
+  --line: #d3d9e3;
+  --ink: #131a2b;
+  --muted: #4a5468;
+  --mark: #ffdc4e;
+  --mark-soft: #fff1b5;
+  --risk: #c22a1a;
+  --ok: #1d6b4a;
 
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -37,13 +34,13 @@ body {
   color: var(--ink);
   font: 400 1rem/1.55 var(--body);
   -webkit-font-smoothing: antialiased;
-  accent-color: var(--green);
+  accent-color: var(--ink);
   caret-color: var(--risk);
 }
 
 ::selection {
-  background: var(--pink);
-  color: #10261d;
+  background: var(--mark);
+  color: #131a2b;
 }
 
 h1,
@@ -88,7 +85,7 @@ button {
 }
 
 :focus-visible {
-  outline: 3px solid var(--risk);
+  outline: 3px solid var(--ink);
   outline-offset: 2px;
 }
 

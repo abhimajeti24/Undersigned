@@ -1,9 +1,9 @@
 import { ArrowLeftIcon, FilePdfIcon, MagnifyingGlassMinusIcon, MagnifyingGlassPlusIcon } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
-import type { Client, Evidence } from "./api";
+import type { Client, Evidence, Finding } from "./api";
 import { isPhone } from "./ui";
 
-export type Mark = { key: string; evidence: Evidence; tone: "risk" | "ok" | "plain" };
+export type Mark = { key: string; evidence: Evidence; tone: Finding["severity"] | "ok" };
 export type Shown = { contract: string; evidence: Evidence | null } | null;
 
 export type Version = { id: string; name: string; pages: [number, number][] };
@@ -98,6 +98,21 @@ export function Reader({
                 alt={`Page ${number + 1} of the contract`}
                 loading={number < 2 ? "eager" : "lazy"}
               />
+              {marks.map((m) => {
+                const first = m.evidence.boxes[0];
+                return (
+                  m.tone !== "ok" &&
+                  first?.[0] === number && (
+                    <span
+                      key={m.key}
+                      className="page-flag"
+                      data-severity={m.tone}
+                      style={{ top: `${first[2] * 100}%` }}
+                      onClick={() => onPick(m.key)}
+                    />
+                  )
+                );
+              })}
               {marks.flatMap((m) =>
                 m.evidence.boxes
                   .filter((b) => b[0] === number)
