@@ -10,7 +10,7 @@
     "fixed 500, vector": {
       "chunks": 17403,
       "corpus": {
-        "ms_per_question": 12.0,
+        "ms_per_question": 14.3,
         "1000": {
           "precision": 0.0392,
           "recall": 0.0725,
@@ -191,7 +191,7 @@
     "clauses, vector": {
       "chunks": 11166,
       "corpus": {
-        "ms_per_question": 8.0,
+        "ms_per_question": 8.3,
         "1000": {
           "precision": 0.044,
           "recall": 0.0743,
@@ -305,6 +305,490 @@
             "contractnli": 0.9223,
             "maud": 0.2205,
             "cuad": 0.4756
+          }
+        }
+      }
+    },
+    "clauses + name, vector": {
+      "chunks": 11166,
+      "corpus": {
+        "ms_per_question": 8.2,
+        "1000": {
+          "precision": 0.0846,
+          "recall": 0.1341,
+          "recall_95": [
+            0.114,
+            0.1522
+          ],
+          "recall_by_set": {
+            "privacy_qa": 0.1224,
+            "contractnli": 0.2904,
+            "maud": 0.0778,
+            "cuad": 0.046
+          }
+        },
+        "2000": {
+          "precision": 0.0767,
+          "recall": 0.2321,
+          "recall_95": [
+            0.2052,
+            0.2541
+          ],
+          "recall_by_set": {
+            "privacy_qa": 0.24,
+            "contractnli": 0.4527,
+            "maud": 0.1102,
+            "cuad": 0.1254
+          }
+        },
+        "4000": {
+          "precision": 0.0627,
+          "recall": 0.3777,
+          "recall_95": [
+            0.3485,
+            0.403
+          ],
+          "recall_by_set": {
+            "privacy_qa": 0.4983,
+            "contractnli": 0.5804,
+            "maud": 0.1553,
+            "cuad": 0.2768
+          }
+        },
+        "8000": {
+          "precision": 0.0453,
+          "recall": 0.511,
+          "recall_95": [
+            0.479,
+            0.5369
+          ],
+          "recall_by_set": {
+            "privacy_qa": 0.6429,
+            "contractnli": 0.716,
+            "maud": 0.2534,
+            "cuad": 0.4315
+          }
+        }
+      },
+      "document": {
+        "ms_per_question": 0.1,
+        "1000": {
+          "precision": 0.0973,
+          "recall": 0.1593,
+          "recall_95": [
+            0.1381,
+            0.1782
+          ],
+          "recall_by_set": {
+            "privacy_qa": 0.1224,
+            "contractnli": 0.3871,
+            "maud": 0.0817,
+            "cuad": 0.046
+          }
+        },
+        "2000": {
+          "precision": 0.0872,
+          "recall": 0.2687,
+          "recall_95": [
+            0.2433,
+            0.2925
+          ],
+          "recall_by_set": {
+            "privacy_qa": 0.24,
+            "contractnli": 0.5863,
+            "maud": 0.1188,
+            "cuad": 0.1296
+          }
+        },
+        "4000": {
+          "precision": 0.0726,
+          "recall": 0.4441,
+          "recall_95": [
+            0.4165,
+            0.4692
+          ],
+          "recall_by_set": {
+            "privacy_qa": 0.4983,
+            "contractnli": 0.8083,
+            "maud": 0.1762,
+            "cuad": 0.2938
+          }
+        },
+        "8000": {
+          "precision": 0.0547,
+          "recall": 0.5945,
+          "recall_95": [
+            0.5685,
+            0.6188
+          ],
+          "recall_by_set": {
+            "privacy_qa": 0.6474,
+            "contractnli": 0.9476,
+            "maud": 0.2857,
+            "cuad": 0.4973
+          }
+        }
+      }
+    },
+    "clauses + name, keyword": {
+      "chunks": 11166,
+      "corpus": {
+        "ms_per_question": 0.9,
+        "1000": {
+          "precision": 0.04,
+          "recall": 0.0812,
+          "recall_95": [
+            0.0653,
+            0.0982
+          ],
+          "recall_by_set": {
+            "privacy_qa": 0.096,
+            "contractnli": 0.2166,
+            "maud": 0.0022,
+            "cuad": 0.0101
+          }
+        },
+        "2000": {
+          "precision": 0.0362,
+          "recall": 0.1396,
+          "recall_95": [
+            0.1186,
+            0.1618
+          ],
+          "recall_by_set": {
+            "privacy_qa": 0.1853,
+            "contractnli": 0.318,
+            "maud": 0.0188,
+            "cuad": 0.0361
+          }
+        },
+        "4000": {
+          "precision": 0.0304,
+          "recall": 0.2147,
+          "recall_95": [
+            0.1911,
+            0.2379
+          ],
+          "recall_by_set": {
+            "privacy_qa": 0.2614,
+            "contractnli": 0.4499,
+            "maud": 0.0507,
+            "cuad": 0.0968
+          }
+        },
+        "8000": {
+          "precision": 0.0245,
+          "recall": 0.3289,
+          "recall_95": [
+            0.3004,
+            0.3563
+          ],
+          "recall_by_set": {
+            "privacy_qa": 0.3617,
+            "contractnli": 0.6124,
+            "maud": 0.0899,
+            "cuad": 0.2515
+          }
+        }
+      },
+      "document": {
+        "ms_per_question": 0.2,
+        "1000": {
+          "precision": 0.0708,
+          "recall": 0.1411,
+          "recall_95": [
+            0.1208,
+            0.1606
+          ],
+          "recall_by_set": {
+            "privacy_qa": 0.1076,
+            "contractnli": 0.392,
+            "maud": 0.0392,
+            "cuad": 0.0255
+          }
+        },
+        "2000": {
+          "precision": 0.0626,
+          "recall": 0.2369,
+          "recall_95": [
+            0.2128,
+            0.2605
+          ],
+          "recall_by_set": {
+            "privacy_qa": 0.212,
+            "contractnli": 0.6114,
+            "maud": 0.0608,
+            "cuad": 0.0632
+          }
+        },
+        "4000": {
+          "precision": 0.0503,
+          "recall": 0.3533,
+          "recall_95": [
+            0.3266,
+            0.3784
+          ],
+          "recall_by_set": {
+            "privacy_qa": 0.3531,
+            "contractnli": 0.7533,
+            "maud": 0.092,
+            "cuad": 0.215
+          }
+        },
+        "8000": {
+          "precision": 0.0444,
+          "recall": 0.5377,
+          "recall_95": [
+            0.512,
+            0.5626
+          ],
+          "recall_by_set": {
+            "privacy_qa": 0.5562,
+            "contractnli": 0.9309,
+            "maud": 0.1888,
+            "cuad": 0.4748
+          }
+        }
+      }
+    },
+    "clauses + name, hybrid": {
+      "chunks": 11166,
+      "corpus": {
+        "ms_per_question": 12.6,
+        "1000": {
+          "precision": 0.059,
+          "recall": 0.1097,
+          "recall_95": [
+            0.0926,
+            0.1273
+          ],
+          "recall_by_set": {
+            "privacy_qa": 0.1141,
+            "contractnli": 0.2854,
+            "maud": 0.0292,
+            "cuad": 0.0101
+          }
+        },
+        "2000": {
+          "precision": 0.0581,
+          "recall": 0.1976,
+          "recall_95": [
+            0.1743,
+            0.2186
+          ],
+          "recall_by_set": {
+            "privacy_qa": 0.2423,
+            "contractnli": 0.4343,
+            "maud": 0.0555,
+            "cuad": 0.0583
+          }
+        },
+        "4000": {
+          "precision": 0.0487,
+          "recall": 0.3188,
+          "recall_95": [
+            0.2908,
+            0.3448
+          ],
+          "recall_by_set": {
+            "privacy_qa": 0.3648,
+            "contractnli": 0.5886,
+            "maud": 0.1358,
+            "cuad": 0.1861
+          }
+        },
+        "8000": {
+          "precision": 0.0371,
+          "recall": 0.4533,
+          "recall_95": [
+            0.4244,
+            0.4815
+          ],
+          "recall_by_set": {
+            "privacy_qa": 0.538,
+            "contractnli": 0.6925,
+            "maud": 0.2134,
+            "cuad": 0.3694
+          }
+        }
+      },
+      "document": {
+        "ms_per_question": 1.0,
+        "1000": {
+          "precision": 0.0881,
+          "recall": 0.1583,
+          "recall_95": [
+            0.1387,
+            0.1784
+          ],
+          "recall_by_set": {
+            "privacy_qa": 0.161,
+            "contractnli": 0.4087,
+            "maud": 0.043,
+            "cuad": 0.0204
+          }
+        },
+        "2000": {
+          "precision": 0.0823,
+          "recall": 0.2771,
+          "recall_95": [
+            0.2545,
+            0.2999
+          ],
+          "recall_by_set": {
+            "privacy_qa": 0.3074,
+            "contractnli": 0.6255,
+            "maud": 0.0875,
+            "cuad": 0.088
+          }
+        },
+        "4000": {
+          "precision": 0.0675,
+          "recall": 0.4329,
+          "recall_95": [
+            0.4086,
+            0.4574
+          ],
+          "recall_by_set": {
+            "privacy_qa": 0.4557,
+            "contractnli": 0.8289,
+            "maud": 0.1869,
+            "cuad": 0.26
+          }
+        },
+        "8000": {
+          "precision": 0.0536,
+          "recall": 0.5965,
+          "recall_95": [
+            0.571,
+            0.6224
+          ],
+          "recall_by_set": {
+            "privacy_qa": 0.6041,
+            "contractnli": 0.9478,
+            "maud": 0.3272,
+            "cuad": 0.5069
+          }
+        }
+      }
+    },
+    "clauses + name, hybrid, reranked": {
+      "chunks": 11166,
+      "corpus": {
+        "ms_per_question": 339.7,
+        "1000": {
+          "precision": 0.0841,
+          "recall": 0.1487,
+          "recall_95": [
+            0.1284,
+            0.1681
+          ],
+          "recall_by_set": {
+            "privacy_qa": 0.1439,
+            "contractnli": 0.3862,
+            "maud": 0.0402,
+            "cuad": 0.0246
+          }
+        },
+        "2000": {
+          "precision": 0.073,
+          "recall": 0.2548,
+          "recall_95": [
+            0.2298,
+            0.278
+          ],
+          "recall_by_set": {
+            "privacy_qa": 0.2695,
+            "contractnli": 0.5641,
+            "maud": 0.0749,
+            "cuad": 0.1107
+          }
+        },
+        "4000": {
+          "precision": 0.0544,
+          "recall": 0.3556,
+          "recall_95": [
+            0.3271,
+            0.3828
+          ],
+          "recall_by_set": {
+            "privacy_qa": 0.3981,
+            "contractnli": 0.653,
+            "maud": 0.1135,
+            "cuad": 0.2578
+          }
+        },
+        "8000": {
+          "precision": 0.0422,
+          "recall": 0.4959,
+          "recall_95": [
+            0.4659,
+            0.5233
+          ],
+          "recall_by_set": {
+            "privacy_qa": 0.5139,
+            "contractnli": 0.7596,
+            "maud": 0.2213,
+            "cuad": 0.489
+          }
+        }
+      },
+      "document": {
+        "ms_per_question": 265.7,
+        "1000": {
+          "precision": 0.0928,
+          "recall": 0.1709,
+          "recall_95": [
+            0.15,
+            0.1904
+          ],
+          "recall_by_set": {
+            "privacy_qa": 0.1398,
+            "contractnli": 0.483,
+            "maud": 0.0373,
+            "cuad": 0.0236
+          }
+        },
+        "2000": {
+          "precision": 0.0758,
+          "recall": 0.2803,
+          "recall_95": [
+            0.2554,
+            0.3036
+          ],
+          "recall_by_set": {
+            "privacy_qa": 0.2733,
+            "contractnli": 0.6872,
+            "maud": 0.0555,
+            "cuad": 0.1051
+          }
+        },
+        "4000": {
+          "precision": 0.0572,
+          "recall": 0.3876,
+          "recall_95": [
+            0.3629,
+            0.4129
+          ],
+          "recall_by_set": {
+            "privacy_qa": 0.402,
+            "contractnli": 0.7973,
+            "maud": 0.0912,
+            "cuad": 0.2598
+          }
+        },
+        "8000": {
+          "precision": 0.0485,
+          "recall": 0.5545,
+          "recall_95": [
+            0.5291,
+            0.578
+          ],
+          "recall_by_set": {
+            "privacy_qa": 0.5866,
+            "contractnli": 0.9473,
+            "maud": 0.1885,
+            "cuad": 0.4959
           }
         }
       }
