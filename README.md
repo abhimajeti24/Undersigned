@@ -172,7 +172,7 @@ It gets neither the model key nor the session secret, because it needs neither.
 
 - **Not yet run against the live model.** So there are no figures for the quality of answers, reviews or resistance to hidden instructions. The tests for them are ready.
 - **The 100 test questions were written with an AI** and have not been approved by a person yet. The evaluation prints this with each result.
-- **Not yet tried in reality:** signing in through WorkOS, the MCP server with an AI app, the container image, the GitHub workflows, and a screen reader.
+- **Not yet tried in reality:** signing in through WorkOS, the MCP server with an AI app, the container image, the workflow for the live model tests, and a screen reader.
 - **Scans are rejected**, with an explanation. There is no text recognition.
 - **English only.** Search and checklists are made for English contracts.
 - **A review runs within the web request.** This limits how many can run at once. Beyond that, reviews need a queue and separate workers.
