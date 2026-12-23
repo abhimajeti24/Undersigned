@@ -14,6 +14,8 @@ from fastembed.rerank.cross_encoder import TextCrossEncoder
 
 EMBEDDING_MODEL = "BAAI/bge-small-en-v1.5"
 DIMENSIONS = 384
+# The model was trained with these words in front of questions, and fastembed does not add them.
+QUERY_PREFIX = "Represent this sentence for searching relevant passages: "
 RERANK_MODEL = "Xenova/ms-marco-MiniLM-L-6-v2"
 CACHE = os.environ.get("MODEL_CACHE", str(Path.home() / ".cache" / "contract-agent" / "models"))
 # The app runs on a CPU. The benchmark embeds millions of characters, so it can be given a GPU.
@@ -37,7 +39,7 @@ def embed_documents(texts: list[str], batch_size: int = 64) -> np.ndarray:
 
 
 def embed_query(text: str) -> np.ndarray:
-    return np.asarray(next(iter(_embedder().query_embed(text))), dtype=np.float32)
+    return np.asarray(next(iter(_embedder().embed([QUERY_PREFIX + text]))), dtype=np.float32)
 
 
 def rerank(query: str, texts: list[str]) -> list[float]:

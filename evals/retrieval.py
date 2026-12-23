@@ -172,9 +172,8 @@ def run(names: list[str], limit: int | None, out: Path) -> None:
     tests, docs = load()
     if limit:
         tests = [t for s in SETS for t in [x for x in tests if x["set"] == s][:limit]]
-    qvecs = vectors_for(
-        [t["query"] for t in tests]
-    )  # same as embed_query for this model, in batches
+    # The same as embed_query, in batches.
+    qvecs = vectors_for([search.QUERY_PREFIX + t["query"] for t in tests])
     sets = np.array([t["set"] for t in tests])
     report = {
         "date": date.today().isoformat(),
