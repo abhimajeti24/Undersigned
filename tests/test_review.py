@@ -47,7 +47,8 @@ def claude(monkeypatch):
                     raise model.ModelUnavailable("busy", "Try again.")
                 return review.Guess(kind=guess)
             ids = [
-                c["id"] for c in json.loads(re.search(r"<checks>\n(.*?)\n</checks>", task, re.DOTALL)[1])
+                c["id"]
+                for c in json.loads(re.search(r"<checks>\n(.*?)\n</checks>", task, re.DOTALL)[1])
             ]
             if set(ids) & set(fail):
                 raise model.ModelUnavailable("busy", "Busy, try again.")

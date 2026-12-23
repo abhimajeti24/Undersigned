@@ -2,7 +2,7 @@
 
 import logging
 import os
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from functools import lru_cache
 
 import anthropic
@@ -49,13 +49,17 @@ def _client() -> anthropic.Anthropic:
     return anthropic.Anthropic(timeout=180)
 
 
-def show(text: str, spans: Sequence[Span]) -> str:
+def wrap(blocks: Iterable[str]) -> str:
     """Numbered passages for the prompt, with nothing inside able to close the tag early."""
     passages = (
-        f"[{n}]\n{text[a:b].strip()}".replace("<contract", "< contract").replace("</", "< /")
-        for n, (a, b) in enumerate(spans, start=1)
+        f"[{n}]\n{block.strip()}".replace("<contract", "< contract").replace("</", "< /")
+        for n, block in enumerate(blocks, start=1)
     )
     return "<contract>\n" + "\n\n".join(passages) + "\n</contract>"
+
+
+def show(text: str, spans: Sequence[Span]) -> str:
+    return wrap(text[a:b] for a, b in spans)
 
 
 def verify(quote: Quote | None, text: str, spans: Sequence[Span]) -> Span | None:
