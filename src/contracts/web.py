@@ -337,6 +337,8 @@ def ask_question(user: User, contract: Contract, body: Question) -> StreamingRes
         for update in graph.stream({"question": body.question}, stream_mode="updates"):
             ((node, changed),) = update.items()
             if answer := (changed or {}).get("answer"):
+                # Only the outcome, never the words, so a rise in withheld answers can be noticed.
+                log.info("answer status=%s whole=%s", answer.status, answer.read_everything)
                 quotes = [evidence(user, contract, q) for q in answer.quotes]
                 yield {"type": "answer", **answer.model_dump(exclude={"quotes"}), "quotes": quotes}
             else:

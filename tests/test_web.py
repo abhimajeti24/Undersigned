@@ -155,7 +155,8 @@ def test_unreadable_files_say_what_to_do(client):
         assert reply.status_code == 422 and reply.json()["code"] == code
 
 
-def test_ask(client, claude):
+def test_ask(client, claude, caplog):
+    caplog.set_level("INFO", "contracts")
     c = client()
     contract = add(c)
     seen = events(c.post(f"/api/contracts/{contract}/ask", json={"question": "How much is rent?"}))
@@ -167,6 +168,8 @@ def test_ask(client, claude):
     page, x0, y0, x1, y1 = quote["boxes"][0]
     assert page == 0 and 0 < x0 < x1 < 1 and 0 < y0 < y1 < 0.3
     assert c.post(f"/api/contracts/{contract}/ask", json={"question": "x" * 501}).status_code == 422
+    assert "answer status=answered" in caplog.text  # the outcome is logged
+    assert "2,150" not in caplog.text and "How much" not in caplog.text  # the words are not
 
 
 def test_review_from_start_to_finish(client, claude):
