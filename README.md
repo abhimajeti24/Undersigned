@@ -60,7 +60,7 @@ flowchart LR
 | Data | Neon Postgres with pgvector and row-level security. [db.py](src/contracts/db.py) |
 | Sign-in | WorkOS AuthKit. [auth.py](src/contracts/auth.py) |
 | MCP server | Five read-only tools, sessionless, OAuth. [mcp_server.py](src/contracts/mcp_server.py) |
-| Interface | React without a UI library. The landing page uses GSAP, Lenis and Three.js with models from Blender. [web](web) |
+| Interface | React without a UI library. The landing page shows the sample lease in Three.js, with GSAP, Lenis and one picture rendered in Blender. [web](web), [look](DESIGN.md) |
 
 ## Run it yourself
 
