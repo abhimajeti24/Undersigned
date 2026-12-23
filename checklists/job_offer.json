@@ -1,0 +1,46 @@
+{
+  "type": "job_offer",
+  "name": "Job offer",
+  "reader": "the employee",
+  "groups": [
+    {
+      "id": "pay",
+      "name": "Pay",
+      "checks": [
+        {"id": "bonus", "title": "Bonus and commission", "look_for": "Whether a bonus or commission is promised and what it depends on.", "risky_if": "It is entirely at the company's discretion, or lost if the employee has resigned before the payment date.", "expected": false},
+        {"id": "clawback", "title": "Paying money back", "look_for": "Signing bonus, training, relocation or equipment costs the employee may have to repay.", "risky_if": "The full amount is owed for a long time after starting, with no reduction as time passes.", "expected": false},
+        {"id": "equity", "title": "Shares and options", "look_for": "Number, vesting, price, and what happens on leaving.", "risky_if": "Vested shares can be taken back, or the details are left to a document not provided.", "expected": false},
+        {"id": "deductions", "title": "Deductions from pay", "look_for": "What the company can take out of wages.", "risky_if": "The company can deduct any amount it decides is owed.", "expected": false}
+      ]
+    },
+    {
+      "id": "ending",
+      "name": "Leaving",
+      "checks": [
+        {"id": "notice", "title": "Notice period", "look_for": "Notice required from each side, including during probation.", "risky_if": "The employee must give much more notice than the company does.", "expected": true},
+        {"id": "probation", "title": "Probation", "look_for": "Length of probation, whether it can be extended, and what is different during it.", "risky_if": "It is long, can be extended without limit, or removes most benefits.", "expected": true},
+        {"id": "non_compete", "title": "Working for a competitor", "look_for": "Limits on where the employee can work after leaving.", "risky_if": "It lasts longer than a few months, covers a wide area or field, or is unpaid.", "expected": false},
+        {"id": "non_solicit", "title": "Contacting clients and colleagues", "look_for": "Limits on contacting or hiring people after leaving.", "risky_if": "It covers people the employee never worked with, or has no end date.", "expected": false}
+      ]
+    },
+    {
+      "id": "work",
+      "name": "The work",
+      "checks": [
+        {"id": "duties", "title": "Changes to your job", "look_for": "Whether role, place of work or reporting line can be changed by the company.", "risky_if": "The company can change any of these without agreement.", "expected": false},
+        {"id": "hours", "title": "Hours and overtime", "look_for": "Normal hours, overtime, and being on call.", "risky_if": "Unlimited extra hours are required without pay.", "expected": true},
+        {"id": "time_off", "title": "Holiday and sick leave", "look_for": "Days of holiday and sick pay.", "risky_if": "Unused holiday is lost on leaving, or sick pay is not described.", "expected": true}
+      ]
+    },
+    {
+      "id": "ownership",
+      "name": "What you own",
+      "checks": [
+        {"id": "inventions", "title": "Your own projects", "look_for": "Who owns work created outside working hours or before joining.", "risky_if": "The company owns everything the employee creates, including personal projects unrelated to the job.", "expected": false},
+        {"id": "outside_work", "title": "Side work", "look_for": "Whether other paid or unpaid work is allowed.", "risky_if": "All outside activity is banned or needs approval the company can refuse for any reason.", "expected": false},
+        {"id": "confidentiality", "title": "Confidentiality", "look_for": "What must stay secret and for how long.", "risky_if": "It has no end, or is so wide that it covers general skills or reporting wrongdoing.", "expected": false},
+        {"id": "disputes", "title": "Settling disputes", "look_for": "Arbitration, waiving court or group claims, and who pays legal costs.", "risky_if": "The employee gives up going to court, or must pay the company's legal costs.", "expected": false}
+      ]
+    }
+  ]
+}

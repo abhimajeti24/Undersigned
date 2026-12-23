@@ -1,0 +1,44 @@
+{
+  "type": "lease",
+  "name": "Home lease",
+  "reader": "the tenant",
+  "groups": [
+    {
+      "id": "money",
+      "name": "Money",
+      "checks": [
+        {"id": "deposit_return", "title": "Getting your deposit back", "look_for": "When and how the deposit is returned, and what can be taken from it.", "risky_if": "Deductions are open-ended or decided by the landlord alone, or no deadline for returning it is given.", "expected": true},
+        {"id": "rent_increase", "title": "Rent increases", "look_for": "Whether, how often and by how much the rent can rise during the lease.", "risky_if": "The rent can rise at any time, without a limit, or without fair notice.", "expected": true},
+        {"id": "fees", "title": "Fees and penalties", "look_for": "Late fees, interest, cleaning, admin, renewal and check-out charges.", "risky_if": "Charges are large, stack up daily, or are not tied to a real cost.", "expected": false},
+        {"id": "bills", "title": "Bills and running costs", "look_for": "Who pays for energy, water, internet, council or property tax, and shared areas.", "risky_if": "The tenant pays costs that are not named or have no limit.", "expected": true}
+      ]
+    },
+    {
+      "id": "leaving",
+      "name": "Leaving and staying",
+      "checks": [
+        {"id": "early_exit", "title": "Leaving early", "look_for": "Whether the tenant can end the lease early, and what it costs.", "risky_if": "The tenant owes all remaining rent, or has no way to leave early.", "expected": true},
+        {"id": "auto_renew", "title": "Automatic renewal", "look_for": "What happens at the end of the term if nobody does anything.", "risky_if": "It renews for another long term unless notice is given in a narrow window.", "expected": true},
+        {"id": "landlord_ending", "title": "Being asked to leave", "look_for": "When the landlord can end the lease and how much notice is required.", "risky_if": "The landlord can end it for minor reasons, or with much less notice than the tenant must give.", "expected": true}
+      ]
+    },
+    {
+      "id": "home",
+      "name": "Living there",
+      "checks": [
+        {"id": "repairs", "title": "Repairs", "look_for": "Who fixes what, and how quickly.", "risky_if": "The tenant is responsible for structure, heating, plumbing, or normal wear.", "expected": true},
+        {"id": "entry", "title": "Landlord visits", "look_for": "When the landlord or agent can enter, and the notice needed.", "risky_if": "They can enter at any time or without notice outside an emergency.", "expected": true},
+        {"id": "restrictions", "title": "Rules on how you live", "look_for": "Limits on guests, pets, decorating, working from home and subletting.", "risky_if": "Ordinary living needs permission, or a small breach can end the lease.", "expected": false}
+      ]
+    },
+    {
+      "id": "responsibility",
+      "name": "Responsibility",
+      "checks": [
+        {"id": "joint_liability", "title": "Paying for housemates", "look_for": "Whether tenants or guarantors are jointly responsible for all the rent.", "risky_if": "One person can be charged for everyone, or a guarantor has no limit.", "expected": false},
+        {"id": "changes", "title": "Changes after signing", "look_for": "Whether the landlord can change the terms or house rules alone.", "risky_if": "Terms can be changed without the tenant agreeing.", "expected": false},
+        {"id": "rights_waived", "title": "Rights you give up", "look_for": "Clauses where the tenant gives up claims, compensation, or going to court.", "risky_if": "The landlord avoids responsibility for their own faults, or the tenant pays the landlord's legal costs regardless of who is right.", "expected": false}
+      ]
+    }
+  ]
+}
