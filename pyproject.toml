@@ -2,6 +2,7 @@
 name = "contract-agent"
 version = "0.1.0"
 description = "Reads contracts, answers with verified quotes, and flags what to look at before you sign."
+license = "MIT"
 requires-python = ">=3.13"
 dependencies = [
     "anthropic",

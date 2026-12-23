@@ -177,3 +177,7 @@ It gets neither the model key nor the session secret, because it needs neither.
 - **English only.** Search and checklists are made for English contracts.
 - **A review runs within the web request.** This limits how many can run at once. Beyond that, reviews need a queue and separate workers.
 - **It is not legal advice.** The app points out clauses. It doesn't know the law of your country.
+
+## License
+
+[MIT](LICENSE)
