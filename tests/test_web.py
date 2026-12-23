@@ -2,6 +2,7 @@
 
 import io
 import json
+import mimetypes
 import os
 import re
 
@@ -339,3 +340,9 @@ def test_easy_sign_in_refuses_to_run_in_public(monkeypatch, name, value):
     with pytest.raises(RuntimeError):
         auth.dev_login()
     assert os.environ["DEV_LOGIN"] == "1"
+
+
+def test_scripts_have_a_type_the_browser_will_run():
+    from contracts import web  # noqa: F401
+
+    assert mimetypes.guess_type("app.js")[0] == "text/javascript"

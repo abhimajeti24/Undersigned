@@ -5,6 +5,7 @@ python -m contracts.web
 
 import json
 import logging
+import mimetypes
 import os
 import secrets
 from collections.abc import Iterator
@@ -58,6 +59,9 @@ async def guard(request: Request, call_next):
     response = await call_next(request)
     for name, value in HEADERS.items():
         response.headers.setdefault(name, value)
+    if request.url.path.startswith("/assets/") and response.status_code == 200:
+        # The build puts a fingerprint in these names, so a name never changes what it holds.
+        response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
     if auth.configured():
         response.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
     return response
@@ -515,7 +519,7 @@ def find_dates(user: User, contract: Contract) -> dict:
 
 class DatesUpdate(BaseModel):
     days: dict[str, date | None]  # the reader's corrections, by anchor id
-    keep: list[str]  # which entries they want, by key
+    keep: list[str] | None = None  # which entries they want, by key. None: not chosen yet
 
 
 @app.put("/api/contracts/{contract}/dates")
@@ -531,7 +535,7 @@ def save_dates(user: User, contract: Contract, body: DatesUpdate) -> dict:
     shown = show_dates(user, {**contract, "timeline": timeline})
     chosen = []
     for item in [*shown["anchors"], *shown["rules"]]:
-        if item["key"] in body.keep and item["day"]:
+        if item["key"] in (body.keep or []) and item["day"]:
             quote = item["evidence"]
             chosen.append(
                 {
@@ -565,6 +569,14 @@ def calendar_file(user: User, contract: Contract) -> Response:
 def product(_: str = "") -> FileResponse:
     return FileResponse(SITE / "app.html", headers={"Cache-Control": "no-cache"})
 
+
+# Windows can call .js "text/plain", and the browser then refuses to run it.
+for suffix, kind in {
+    ".js": "text/javascript",
+    ".webp": "image/webp",
+    ".glb": "model/gltf-binary",
+}.items():
+    mimetypes.add_type(kind, suffix)
 
 if SITE.exists():
     app.mount("/", StaticFiles(directory=SITE, html=True))

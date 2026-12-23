@@ -1,0 +1,2 @@
+# Packages live in pnpm's shared store instead of this folder, so OneDrive does not sync them.
+enableGlobalVirtualStore: true

@@ -1,0 +1,105 @@
+/* The medicine box: green carton, pink capsules, foil. Shared by the product and the landing page. */
+:root {
+  --display: "Special Gothic Expanded One", "Arial Black", sans-serif;
+  --head: "Special Gothic Variable", "Arial Narrow", sans-serif;
+  --body: "Atkinson Hyperlegible Next Variable", Verdana, sans-serif;
+
+  --carton: #fafcfb;
+  --foil: #dfe8e3;
+  --foil-deep: #c3d1ca;
+  --ink: #10261d;
+  --muted: #43594f;
+  --line: #c3d1ca;
+  --green: #0e4b36;
+  --pink: #f3b9cb;
+  --pink-soft: #fbe3ea;
+  --risk: #b3154a; /* words */
+  --capsule: #b3154a; /* shapes */
+  --amber: #7d4a00;
+  --ok: #1c7a4d;
+
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font: 400 1rem/1.55 var(--body);
+  -webkit-font-smoothing: antialiased;
+  accent-color: var(--green);
+  caret-color: var(--risk);
+}
+
+::selection {
+  background: var(--pink);
+  color: #10261d;
+}
+
+h1,
+h2,
+h3,
+p,
+ol,
+ul,
+dl,
+dd,
+figure {
+  margin: 0;
+  padding: 0;
+}
+
+ol,
+ul {
+  list-style: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 0.08em;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--risk);
+  outline-offset: 2px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
