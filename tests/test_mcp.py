@@ -191,9 +191,11 @@ def test_mistakes_come_back_as_words_the_assistant_can_act_on(server, tenant):
 def test_every_tool_is_described_and_marked_read_only():
     async def tools():
         async with Client(mcp_server.build()) as client:
-            return (await client.list_tools()).tools
+            return await client.list_tools()
 
-    listed = asyncio.run(tools())
+    reply = asyncio.run(tools())
+    listed = reply.tools
+    assert reply.ttl_ms == 3_600_000 and reply.cache_scope == "private"
     assert [t.name for t in listed] == [
         "list_contracts",
         "search_contract",

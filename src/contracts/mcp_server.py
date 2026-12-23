@@ -11,6 +11,7 @@ anything. Who is asking always comes from the verified token, never from a tool'
 import os
 import sys
 from datetime import date, datetime
+from importlib.metadata import version
 from typing import Annotated
 from urllib.parse import urlsplit
 from uuid import UUID
@@ -20,6 +21,7 @@ from mcp.server import MCPServer
 from mcp.server.auth.middleware.auth_context import get_access_token
 from mcp.server.auth.provider import AccessToken
 from mcp.server.auth.settings import AuthSettings
+from mcp.server.caching import CacheHint
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.server.transport_security import TransportSecuritySettings
 from mcp.types import ToolAnnotations
@@ -290,7 +292,16 @@ class Tokens:
 
 
 def build(**settings) -> MCPServer:
-    server = MCPServer("undersigned", title="Undersigned", instructions=INSTRUCTIONS, **settings)
+    # The tools only change with a release, so an app may keep the list for an hour and skip a call.
+    fresh = CacheHint(ttl_ms=3_600_000)
+    server = MCPServer(
+        "undersigned",
+        title="Undersigned",
+        version=version("contract-agent"),
+        instructions=INSTRUCTIONS,
+        cache_hints={"server/discover": fresh, "tools/list": fresh},
+        **settings,
+    )
     hints = ToolAnnotations(read_only_hint=True, idempotent_hint=True, open_world_hint=False)
     for tool in (list_contracts, search_contract, read_clause, get_review, list_deadlines):
         server.tool(annotations=hints)(tool)
