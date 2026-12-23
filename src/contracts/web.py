@@ -291,6 +291,13 @@ def page_image(user: User, contract: Contract, number: int, width: int = 1400) -
     )
 
 
+@app.get("/api/contracts/{contract}/file")
+def original_file(user: User, contract: Contract) -> Response:
+    """The PDF itself. Page images cannot be read aloud, so this is the accessible copy."""
+    headers = {"Content-Disposition": 'inline; filename="contract.pdf"'}
+    return Response(_pdf(user, contract["id"]), media_type="application/pdf", headers=headers)
+
+
 # Slow work, sent as a stream of events so the page can show what is happening
 
 

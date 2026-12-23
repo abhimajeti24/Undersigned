@@ -1,0 +1,76 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//contract-agent//EN
+BEGIN:VEVENT
+UID:20261223T103918Z-0@contract-agent
+DTSTAMP:20261223T103918Z
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270202
+SUMMARY:Tenancy starts
+DESCRIPTION:Flat 3\, 18 Marrow Lane\nThe tenancy starts on 1 February 202
+ 7 (the Start Date)
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tenancy starts
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:20261223T103918Z-1@contract-agent
+DTSTAMP:20261223T103918Z
+DTSTART;VALUE=DATE:20280131
+DTEND;VALUE=DATE:20280201
+SUMMARY:Tenancy ends
+DESCRIPTION:Flat 3\, 18 Marrow Lane\nends on 31 January 2028 (the End Dat
+ e).
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tenancy ends
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:20261223T103918Z-2@contract-agent
+DTSTAMP:20261223T103918Z
+DTSTART;VALUE=DATE:20270208
+DTEND;VALUE=DATE:20270209
+SUMMARY:Report mistakes in the inventory
+DESCRIPTION:Flat 3\, 18 Marrow Lane\nThe Tenant shall tell the Landlord i
+ n writing about any mistake in the inventory within 7 days after the Star
+ t Date.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Report mistakes in the inventory
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:20261223T103918Z-3@contract-agent
+DTSTAMP:20261223T103918Z
+DTSTART;VALUE=DATE:20271202
+DTEND;VALUE=DATE:20271203
+SUMMARY:Give notice if you don't want another year
+DESCRIPTION:Flat 3\, 18 Marrow Lane\nUnless the Tenant gives written noti
+ ce at least 60 days before the End Date\, the tenancy renews for a furthe
+ r 12 months on the same terms.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Give notice if you don't want another year
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:20261223T103918Z-4@contract-agent
+DTSTAMP:20261223T103918Z
+DTSTART;VALUE=DATE:20280131
+DTEND;VALUE=DATE:20280201
+SUMMARY:Return the keys by noon
+DESCRIPTION:Flat 3\, 18 Marrow Lane\nThe Tenant shall return every key by
+  noon on the End Date and leave the Home clean and empty of belongings.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Return the keys by noon
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

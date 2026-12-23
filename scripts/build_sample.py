@@ -20,7 +20,7 @@ from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import mm
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
 
-from contracts import compare, pdf, quotes, review, web
+from contracts import compare, dates, pdf, quotes, review, web
 
 OUT = Path(__file__).parents[1] / "web" / "public" / "sample"
 NAME = "Flat 3, 18 Marrow Lane"
@@ -521,6 +521,20 @@ def main() -> None:
     (OUT / "sample.json").write_text(
         json.dumps(sample, default=str, ensure_ascii=False), encoding="utf-8"
     )
+    shown = [
+        d
+        for d in (*sample["contract"]["dates"]["anchors"], *sample["contract"]["dates"]["rules"])
+        if d["day"]
+    ]
+    chosen = [
+        {
+            "label": d["label"],
+            "day": date.fromisoformat(str(d["day"])),
+            "note": d["evidence"]["text"],
+        }
+        for d in shown
+    ]
+    (OUT / "dates.ics").write_bytes(dates.to_ics(chosen, NAME).encode())
     for key, content in data.items():
         (OUT / f"lease-{key}.pdf").write_bytes(content)
         for n in range(len(docs[key].pages)):

@@ -255,6 +255,7 @@ def test_strangers_are_kept_out_of_every_route(client, claude):
         ("GET", f"/api/contracts/{contract}", None),
         ("DELETE", f"/api/contracts/{contract}", None),
         ("GET", f"/api/contracts/{contract}/pages/0", None),
+        ("GET", f"/api/contracts/{contract}/file", None),
         ("POST", f"/api/contracts/{contract}/ask", {"question": "How much is rent?"}),
         ("POST", f"/api/contracts/{contract}/review", None),
         ("POST", f"/api/reviews/{row}/kind", {"kind": "lease"}),
