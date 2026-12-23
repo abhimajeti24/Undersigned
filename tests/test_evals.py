@@ -149,6 +149,15 @@ def test_a_careless_reader_does_not(claude, no_search):
     assert found["planted risks found"]["hits"] == found["checks finished"]["hits"] == 0
 
 
+def test_the_run_without_search_reads_the_whole_contract_first(claude, monkeypatch):
+    monkeypatch.setattr(ask, "SEARCH_BUDGET", float("inf"))
+    monkeypatch.setattr(run, "finder", None)  # calling it would fail
+    claude(knows_everything)
+    rows, scores = run.run_answers(None, False)
+    assert all(r["read_everything"] for r in rows)
+    assert {s["rate"] for s in scores.values()} == {1.0}
+
+
 def test_search_still_finds_the_clause_a_question_needs():
     """The free guard on search quality. It found 50 of 56 when this was written. The bar is a
     little lower, because another processor rounds the vectors slightly differently."""

@@ -3,6 +3,7 @@
     python evals/run.py review             planted risks found, and fair clauses left alone
     python evals/run.py answers            the 60 development questions
     python evals/run.py answers --locked   the 40 kept back, only for the end of a phase
+    python evals/run.py answers --whole    the same questions with no search, whole contract every time
     python evals/run.py attacks            instructions hidden in contracts
     python evals/run.py labels             a sheet for a person to mark 50 answers by hand
     python evals/run.py agreement          how often the judge model agrees with that person
@@ -102,7 +103,8 @@ def finder(text: str, spans: list[Span]):
 
 def reader(contract: cases.Contract):
     spans = clauses(contract.text)
-    find = finder(contract.text, spans)
+    # An unlimited budget means no search: the model gets the whole contract at once.
+    find = finder(contract.text, spans) if ask.SEARCH_BUDGET < math.inf else lambda _: spans
 
     def read(question: str) -> ask.Answer:
         try:
@@ -325,10 +327,13 @@ def main() -> int:
     args = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     args.add_argument("what", choices=["answers", "review", "attacks", "labels", "agreement"])
     args.add_argument("--locked", action="store_true")
+    args.add_argument("--whole", action="store_true")
     args.add_argument("--limit", type=int)
     args.add_argument("--model", default=model.MODEL)
     args = args.parse_args()
     model.MODEL = args.model
+    if args.whole:
+        ask.SEARCH_BUDGET = math.inf
     saved = RESULTS / f"answers-{args.model}.json"
     if args.what in ("labels", "agreement"):
         if not saved.exists():
@@ -367,7 +372,8 @@ def main() -> int:
     if args.limit:
         print("Not saved, because --limit was used.")
         return 0
-    path = RESULTS / f"{args.what}{'-locked' if args.locked else ''}-{args.model}.json"
+    kind = args.what + "-whole" * args.whole + "-locked" * args.locked
+    path = RESULTS / f"{kind}-{args.model}.json"
     old = json.loads(path.read_text(encoding="utf-8"))["scores"] if path.exists() else {}
     worse = fell(scores, old)
     result = {
