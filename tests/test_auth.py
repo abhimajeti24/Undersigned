@@ -3,6 +3,7 @@
 import io
 import json
 import time
+import urllib.error
 import urllib.parse
 
 import jwt
@@ -48,6 +49,27 @@ def test_sign_in_round_trip(monkeypatch):
         with pytest.raises(auth.SignInFailed):
             auth.finish_sign_in("code", state, cookie)
     assert len(sent) == 1
+
+
+def test_deleting_an_account_deletes_the_sign_in_too(monkeypatch, caplog):
+    monkeypatch.setenv("WORKOS_CLIENT_ID", "client_1")
+    monkeypatch.setenv("WORKOS_API_KEY", "sk_test")
+    sent = []
+
+    def urlopen(request, timeout):
+        sent.append(request)
+        if len(sent) == 1:
+            return io.BytesIO(b"")
+        raise urllib.error.HTTPError(request.full_url, {2: 404, 3: 500}[len(sent)], "", {}, None)
+
+    monkeypatch.setattr(auth.urllib.request, "urlopen", urlopen)
+    auth.forget("user_1/../user_2")
+    assert sent[0].method == "DELETE" and sent[0].full_url.endswith("/users/user_1%2F..%2Fuser_2")
+    assert sent[0].get_header("Authorization") == "Bearer sk_test"
+    auth.forget("user_1")
+    assert not caplog.records
+    auth.forget("user_1")  # not deleted, and somebody has to know
+    assert "user_1" in caplog.text and "sk_test" not in caplog.text
 
 
 @pytest.fixture

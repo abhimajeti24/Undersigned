@@ -2,6 +2,7 @@
 
 import logging
 import os
+import threading
 from collections import deque
 from collections.abc import Iterable, Sequence
 from functools import lru_cache
@@ -16,6 +17,8 @@ MODEL = os.environ.get("MODEL", "claude-opus-5-6")
 log = logging.getLogger(__name__)
 # (model, new input, cache writes, cache reads, output) for recent calls. The evaluations add these up.
 CALLS: deque[tuple[str, int, int, int, int]] = deque(maxlen=10_000)
+# Requests whose cache entry is still being written, by everything that has to match for it to be read.
+_writing: dict[int, threading.Event] = {}
 
 SYSTEM = """You help people understand a contract before they sign it. You write for someone with no \
 legal training.
@@ -83,12 +86,36 @@ def complete[T: BaseModel](
 ) -> T:
     """Ask Claude one thing about a contract and get back a checked object.
 
-    The contract comes first and is marked for caching, so further tasks on it cost much less.
+    The contract comes first and is marked for caching, so further tasks on it cost much less. That
+    only works once the first reply has begun. Tasks sent at the same moment would each pay to write
+    the same entry, so the first one goes ahead and the others wait until they can read it.
     """
+    readable = threading.Event()
+    key = hash((model or MODEL, effort, system, schema.__name__, contract))
+    first = _writing.setdefault(key, readable)
+    if first is not readable:
+        first.wait(timeout=60)
+    try:
+        return _complete(contract, task, schema, effort, system, model or MODEL, readable)
+    finally:
+        readable.set()
+        if first is readable:
+            del _writing[key]
+
+
+def _complete[T: BaseModel](
+    contract: str,
+    task: str,
+    schema: type[T],
+    effort: str,
+    system: str,
+    model: str,
+    readable: threading.Event,
+) -> T:
     for attempt in (1, 2):
         try:
-            reply = _client().beta.messages.parse(
-                model=model or MODEL,
+            with _client().beta.messages.stream(
+                model=model,
                 max_tokens=16000,
                 system=system,
                 messages=[
@@ -109,7 +136,11 @@ def complete[T: BaseModel](
                 # If a safety filter declines by mistake, the API retries on another model itself.
                 betas=["server-side-fallback-2026-07-01"],
                 fallbacks="default",
-            )
+            ) as events:
+                for event in events:
+                    if event.type == "content_block_start":
+                        readable.set()
+                reply = events.get_final_message()
         except ValidationError:
             log.warning("model output did not fit the schema, attempt %s", attempt)
             continue

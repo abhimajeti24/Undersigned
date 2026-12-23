@@ -132,7 +132,7 @@ function Upload() {
       {problem && <Trouble>{problem}</Trouble>}
       <p className="small">
         We store your contract so only you can open it. When you check it or ask a question, its text
-        goes to Anthropic, whose AI reads it. Anthropic keeps that text for up to 30 days.
+        goes to Anthropic, whose AI reads it. Anthropic keeps that text for up to 30 days, or longer if its safety checks flag it.
       </p>
     </section>
   );
@@ -222,7 +222,7 @@ function AccountMenu() {
           location.assign("/");
         }}
       >
-        Every contract, check, decision and date in it is deleted now. This cannot be undone.
+        Every contract, check, decision and date in it is deleted now, and so is your sign-in. This cannot be undone.
       </Confirm>
     </details>
   );

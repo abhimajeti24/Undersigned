@@ -170,6 +170,7 @@ def me(request: Request) -> dict:
 def delete_account(user: User) -> Response:
     db.delete_user(user)
     _pdf.cache_clear()
+    auth.forget(user)
     return logout()
 
 

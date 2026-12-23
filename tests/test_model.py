@@ -1,6 +1,9 @@
 """What happens around a call to Claude, using fake HTTP replies. No key and no network."""
 
 import json
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
 
 import anthropic
 import httpx2
@@ -15,19 +18,36 @@ class Shape(BaseModel):
 
 
 def message(text='{"word": "yes"}', stop="end_turn"):
-    return httpx2.Response(
-        200,
-        json={
-            "id": "msg_1",
-            "type": "message",
-            "role": "assistant",
-            "model": model.MODEL,
-            "content": [{"type": "text", "text": text}] if text else [],
-            "stop_reason": stop,
-            "stop_sequence": None,
-            "usage": {"input_tokens": 5, "output_tokens": 5},
-        },
-    )
+    """A reply as the API streams it."""
+    start = {
+        "id": "msg_1",
+        "type": "message",
+        "role": "assistant",
+        "model": model.MODEL,
+        "content": [],
+        "stop_reason": None,
+        "stop_sequence": None,
+        "usage": {"input_tokens": 5, "output_tokens": 1},
+    }
+    events = [{"type": "message_start", "message": start}]
+    if text:
+        delta = {"type": "text_delta", "text": text}
+        events += [
+            {
+                "type": "content_block_start",
+                "index": 0,
+                "content_block": {"type": "text", "text": ""},
+            },
+            {"type": "content_block_delta", "index": 0, "delta": delta},
+            {"type": "content_block_stop", "index": 0},
+        ]
+    end = {"stop_reason": stop, "stop_sequence": None}
+    events += [
+        {"type": "message_delta", "delta": end, "usage": {"output_tokens": 5}},
+        {"type": "message_stop"},
+    ]
+    body = "".join(f"event: {e['type']}\ndata: {json.dumps(e)}\n\n" for e in events)
+    return httpx2.Response(200, headers={"content-type": "text/event-stream"}, text=body)
 
 
 @pytest.fixture
@@ -84,6 +104,47 @@ def test_unusable_replies_are_asked_for_once_more(api, bad):
     with pytest.raises(model.ModelUnavailable) as e:
         model.complete("c", "t", Shape)
     assert e.value.reason == "malformed" and len(sent) == 2
+
+
+def test_tasks_sent_together_wait_for_the_first_to_fill_the_cache(monkeypatch):
+    """Otherwise every one of them pays to write the same contract, and none can read it."""
+    log, begun = [], threading.Event()
+
+    class Body(httpx2.SyncByteStream):
+        def __iter__(self):
+            yield from (part + b"\n\n" for part in message().content.split(b"\n\n")[:1])
+            begun.wait(5)  # still reading the contract
+            log.append("readable")
+            yield from (part + b"\n\n" for part in message().content.split(b"\n\n")[1:-1])
+
+    def handle(request):
+        log.append("sent")
+        if len(log) == 1:
+            kind = {"content-type": "text/event-stream"}
+            return httpx2.Response(200, headers=kind, stream=Body())
+        return message()
+
+    transport = httpx2.MockTransport(handle)
+    client = anthropic.Anthropic(api_key="test", http_client=httpx2.Client(transport=transport))
+    monkeypatch.setattr(model, "_client", lambda: client)
+    with ThreadPoolExecutor(4) as pool:
+        jobs = [pool.submit(model.complete, "c", f"task {n}", Shape) for n in range(4)]
+        time.sleep(0.3)
+        assert log == ["sent"]
+        begun.set()
+        assert [j.result(5).word for j in jobs] == ["yes"] * 4
+    assert log == ["sent", "readable", "sent", "sent", "sent"]
+    assert not model._writing
+
+
+def test_a_failed_first_task_does_not_hold_up_the_others(api):
+    api(httpx2.Response(500, json={"type": "error", "error": {"type": "x", "message": "x"}}))
+    with ThreadPoolExecutor(3) as pool:
+        jobs = [pool.submit(model.complete, "c", "t", Shape) for _ in range(3)]
+        for job in jobs:
+            with pytest.raises(model.ModelUnavailable):
+                job.result(5)
+    assert not model._writing
 
 
 def test_a_refusal_is_not_repeated(api):

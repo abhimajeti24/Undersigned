@@ -4,6 +4,7 @@ import base64
 import hashlib
 import hmac
 import json
+import logging
 import os
 import secrets
 import time
@@ -19,6 +20,7 @@ SIGN_IN_SECONDS = 600
 API = "https://api.workos.com/user_management"
 LOCAL = {"127.0.0.1", "::1", "localhost"}
 DEV_USER = "dev-user"
+log = logging.getLogger(__name__)
 
 
 class SignInFailed(Exception):
@@ -109,6 +111,26 @@ def finish_sign_in(code: str, state: str, sealed: str | None) -> str:
             return json.load(reply)["user"]["id"]
     except (urllib.error.URLError, KeyError, ValueError) as e:
         raise SignInFailed("Sign-in did not work. Please try again.") from e
+
+
+def forget(user: str) -> None:
+    """Delete the sign-in record as well, because that is where the email address is."""
+    if not configured():
+        return
+    request = urllib.request.Request(
+        f"{API}/users/{urllib.parse.quote(user, safe='')}",
+        method="DELETE",
+        headers={
+            "Authorization": f"Bearer {os.environ['WORKOS_API_KEY']}",
+            "User-Agent": "contract-agent",
+        },
+    )
+    try:
+        urllib.request.urlopen(request, timeout=15).close()
+    except OSError as e:
+        if getattr(e, "code", None) != 404:  # already gone is what we wanted
+            # The contracts are deleted by now. A person has to finish this from the WorkOS dashboard.
+            log.error("sign-in record %s still has to be deleted: %s", user, type(e).__name__)
 
 
 @lru_cache(maxsize=1)
