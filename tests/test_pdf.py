@@ -5,7 +5,7 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.pdfencrypt import StandardEncryption
 from reportlab.pdfgen import canvas
 
-from contracts import pdf
+from contracts import pdf, quotes
 
 FILLER = "This agreement is made between the landlord and the tenant named above."
 
@@ -97,3 +97,27 @@ def test_problems_are_specific(data, code):
         pdf.read_pdf(data)
     assert e.value.code == code
     assert len(e.value.message) > 20
+
+
+def test_headers_and_footers_do_not_interrupt_a_clause_that_runs_over_a_page():
+    def page(number, *lines):
+        return ["Tenancy agreement, 18 Marrow Lane", *lines, "Initials ____", f"Page {number} of 3"]
+
+    doc = pdf.read_pdf(
+        make_pdf(
+            [
+                page(
+                    1, "1. The rent is due on the first day.", "2. The Tenant shall repair", "and"
+                ),
+                page(
+                    2, "replace anything broken.", "2 March 2027 540.00", "3. No pets.", "4. Ends"
+                ),
+                page(3, "on 31 January 2028.", "3 April 2027 540.00", FILLER, FILLER),
+            ]
+        )
+    )
+    for quote in ("shall repair and replace anything broken.", "4. Ends on 31 January 2028."):
+        start, end = quotes.locate(quote, doc.text)
+        assert " ".join(doc.text[start:end].split()) == quote
+    assert doc.text.count("Tenancy agreement") == 1 and doc.text.count("Page ") == 1
+    assert "2 March 2027 540.00" in doc.text and "3 April 2027 540.00" in doc.text

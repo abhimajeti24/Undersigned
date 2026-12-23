@@ -11,3 +11,5 @@ data/legalbench/
 *.blend1
 .impeccable/cache/
 .neon
+.playwright-mcp/
+.impeccable/mocks/

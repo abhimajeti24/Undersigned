@@ -6,7 +6,9 @@ a position on the page. That is what lets a quote become a highlight.
 
 import ctypes
 import io
+import re
 import threading
+from collections import defaultdict
 from dataclasses import dataclass
 
 import pypdfium2 as pdfium
@@ -73,6 +75,29 @@ def _char(code: int) -> str:
     return chr(code)
 
 
+def _blank_running_lines(pages: list[str]) -> list[str]:
+    """Replace repeated headers and footers with spaces.
+
+    They would otherwise sit in the middle of any clause that runs over a page, so a true quote would
+    not be found and a moved page break would look like a change. Spaces keep every position valid.
+    The first header and the last footer stay, because nothing runs through those.
+    """
+    seen: dict[tuple[bool, str], list[tuple[int, int, int]]] = defaultdict(list)
+    for number, page in enumerate(pages):
+        lines = [m.span() for m in re.finditer(r"[^\n]*\S[^\n]*", page)]
+        for top, edge in ((True, lines[:3]), (False, lines[3:][-3:])):
+            for a, b in edge:
+                # Only the page number may differ, once: the last page says "Page 3 of 3".
+                key = " ".join(re.sub(rf"\b{number + 1}\b", "#", page[a:b], count=1).split())
+                seen[top, key].append((number, a, b))
+    blanked = [list(page) for page in pages]
+    for (top, _), places in seen.items():
+        if len({number for number, *_ in places}) >= max(2, len(pages) / 2):
+            for number, a, b in places[1:] if top else places[:-1]:
+                blanked[number][a:b] = " " * (b - a)
+    return ["".join(page) for page in blanked]
+
+
 def read_pdf(data: bytes) -> Document:
     with _lock:
         doc = _open(data)
@@ -99,7 +124,7 @@ def read_pdf(data: bytes) -> Document:
             "This looks like a scan, so there is no text to read. "
             "Ask for the original file, or export it from Word as a PDF.",
         )
-    return Document(PAGE_BREAK.join(parts), spans, sizes)
+    return Document(PAGE_BREAK.join(_blank_running_lines(parts)), spans, sizes)
 
 
 def highlight_boxes(data: bytes, doc: Document, start: int, end: int) -> list[Box]:

@@ -79,3 +79,17 @@ def test_explanations_go_to_the_right_change(monkeypatch):
     first = next(i for i, c in enumerate(changes) if c["kind"] != "moved")
     assert list(found) == [first]
     assert "heating" not in seen[0]  # the moved clause was not sent
+
+
+def test_a_rewritten_clause_with_the_same_number_is_one_edit():
+    old = (
+        "6.1 If the Tenant leaves before the End Date, the Tenant shall go on paying the rent until "
+        "the End Date, whether or not the Home is let to someone else.\n\n7.1 The Landlord fixes the roof."
+    )
+    new = (
+        "6.1 The Tenant may end the tenancy at any time after the first 6 months by giving two "
+        "months' written notice.\n\n7.1 The Landlord fixes the roof."
+    )
+    assert [c["kind"] for c in compare.diff_clauses(old, new)] == ["edited"]
+    unrelated = "6.1 Pets are welcome.\n\n7.1 The Landlord fixes the roof."
+    assert sorted(c["kind"] for c in compare.diff_clauses(old, unrelated)) == ["added", "removed"]

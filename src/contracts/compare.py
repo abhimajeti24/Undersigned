@@ -18,6 +18,7 @@ from contracts.chunk import Span, clauses
 
 LONG = 2000  # a clause longer than this is compared sentence by sentence
 SIMILAR = 0.5  # how many words two clauses must share to count as one clause that was edited
+SAME_NUMBER = 0.2  # enough when both carry the same clause number, because rewrites keep the number
 PER_CALL = 25
 
 _NUMBER = re.compile(
@@ -56,6 +57,11 @@ def _units(text: str) -> list[Span]:
 def _key(text: str) -> str:
     """What a clause says, leaving out its number and layout. Renumbering alone is not a change."""
     return " ".join(_NUMBER.sub("", text.translate(_QUOTES)).split())
+
+
+def _number(text: str) -> str:
+    found = _NUMBER.match(text)
+    return found.group().strip(" .)(").lower() if found else ""
 
 
 def _pieces(old: str, new: str) -> list[Piece]:
@@ -102,6 +108,8 @@ def diff_clauses(old: str, new: str) -> list[Change]:
     left_new = [j for j in range(len(news)) if j not in pairs]
     words_old = {i: Counter(old_keys[i].lower().split()) for i in left_old}
     words_new = {j: Counter(new_keys[j].lower().split()) for j in left_new}
+    number_old = {i: _number(old[slice(*olds[i])]) for i in left_old}
+    number_new = {j: _number(new[slice(*news[j])]) for j in left_new}
     # ponytail: compares every leftover pair, fine for hundreds of clauses, not for thousands
     scored = [
         (_shared(words_old[i], words_new[j]), -abs(i - j), i, j) for i in left_old for j in left_new
@@ -109,9 +117,8 @@ def diff_clauses(old: str, new: str) -> list[Change]:
     used: set[int] = set()
     edited: set[int] = set()
     for score, _, i, j in sorted(scored, reverse=True):
-        if score < SIMILAR:
-            break
-        if i not in used and j not in pairs:
+        rewritten = number_old[i] and number_old[i] == number_new[j] and score >= SAME_NUMBER
+        if (score >= SIMILAR or rewritten) and i not in used and j not in pairs:
             pairs[j] = i
             used.add(i)
             edited.add(j)
