@@ -1,0 +1,44 @@
+# Tests the live model. Costs money, so a person has to start it from the Actions page.
+name: Evaluate
+on:
+  workflow_dispatch:
+    inputs:
+      what:
+        description: What to test
+        type: choice
+        options: [answers, review, attacks]
+      locked:
+        description: Use the 40 locked questions (end of a phase only)
+        type: boolean
+        default: false
+permissions:
+  contents: read
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      MODEL_CACHE: ${{ github.workspace }}/.models
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .models
+          key: search-models-${{ hashFiles('src/contracts/search.py') }}
+      - run: uv sync --locked
+      - name: Run it, and fail if a score fell below the range of the last saved run
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          # Passed as variables, so that nothing typed into the form can become part of a command.
+          WHAT: ${{ inputs.what }}
+          LOCKED: ${{ inputs.locked && '--locked' || '' }}
+        run: uv run python evals/run.py "$WHAT" $LOCKED
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: results-${{ inputs.what }}
+          path: evals/results/

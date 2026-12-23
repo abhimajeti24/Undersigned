@@ -1,0 +1,69 @@
+# Runs on every push. Costs nothing: no call here reaches a live model.
+name: Checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      # The same major version and vector extension as the Neon database.
+      postgres:
+        image: pgvector/pgvector:0.8.7-pg18
+        env:
+          POSTGRES_PASSWORD: only-for-this-run
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    env:
+      MODEL_CACHE: ${{ github.workspace }}/.models
+      TEST_OWNER_DATABASE_URL: postgresql://postgres:only-for-this-run@localhost:5432/postgres
+    steps:
+      # Actions are pinned to a commit, because a tag can be moved to different code.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .models
+          key: search-models-${{ hashFiles('src/contracts/search.py') }}
+      - run: uv sync --locked
+      - run: uv run ruff format --check src tests scripts evals
+      - run: uv run ruff check src tests scripts evals
+      - name: Create the tables and the limited role the app uses
+        run: |
+          url=$(OWNER_DATABASE_URL="$TEST_OWNER_DATABASE_URL" uv run python -m contracts.db)
+          echo "::add-mask::$url"
+          echo "TEST_DATABASE_URL=$url" >> "$GITHUB_ENV"
+      # Includes quote checking, keeping users apart, search quality, and the evaluations themselves.
+      - run: uv run pytest
+
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: web/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build

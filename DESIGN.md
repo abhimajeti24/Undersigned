@@ -65,7 +65,7 @@ The product and the landing page share one set of tokens, [web/src/tokens.css](w
 
 - **Green** is the carton. It fills main buttons and the top bar, and colours large headings on the landing page.
 - **Pink** is the capsule shell. It fills the hero and marks the words that a finding quotes.
-- **Risk** (`#b3154a`) is the filled half of the capsule. It means "this can hurt you" and nothing else. Never use it for decoration.
+- **Risk** (`#b3154a`) is the filled half of the capsule. It means "this can hurt you". Two smaller uses follow from that: the button that deletes something, and the icon on a message that something failed. Never use it for decoration.
 - **Foil** is the table everything lies on; **carton** is the paper.
 - The landing page is always light, because it is a printed object. The product follows the system setting. In the dark, main buttons turn pink and `risk` gets lighter so that it still reads.
 
@@ -119,7 +119,7 @@ Every picture was made in this project. The capsule pack, the close-up and the c
 - Do write for someone who has never read a lease closely: "leaving early", not "early termination".
 - Do keep numbers on the landing page equal to the sample. `tests/test_landing.py` checks them.
 - Don't invent customers, ratings, prices or results.
-- Don't use risk red for errors in the software. Errors are plain text that says what to do next.
+- Don't write error messages in risk red. The words stay in ink and say what to do next.
 - Don't put small labels above headings, number the sections, or tell people to scroll.
 - Don't use long dashes in anything a visitor reads.
 - Don't add a second medical joke where one is enough. The box panels already carry several.

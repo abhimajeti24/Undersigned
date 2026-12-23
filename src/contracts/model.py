@@ -2,6 +2,7 @@
 
 import logging
 import os
+from collections import deque
 from collections.abc import Iterable, Sequence
 from functools import lru_cache
 
@@ -13,6 +14,8 @@ from contracts.quotes import locate
 
 MODEL = os.environ.get("MODEL", "claude-opus-5-6")
 log = logging.getLogger(__name__)
+# (model, new input, cache writes, cache reads, output) for recent calls. The evaluations add these up.
+CALLS: deque[tuple[str, int, int, int, int]] = deque(maxlen=10_000)
 
 SYSTEM = """You help people understand a contract before they sign it. You write for someone with no \
 legal training.
@@ -70,7 +73,14 @@ def verify(quote: Quote | None, text: str, spans: Sequence[Span]) -> Span | None
     return locate(quote.words, text, near)
 
 
-def complete[T: BaseModel](contract: str, task: str, schema: type[T], effort: str = "medium") -> T:
+def complete[T: BaseModel](
+    contract: str,
+    task: str,
+    schema: type[T],
+    effort: str = "medium",
+    system: str = SYSTEM,
+    model: str | None = None,
+) -> T:
     """Ask Claude one thing about a contract and get back a checked object.
 
     The contract comes first and is marked for caching, so further tasks on it cost much less.
@@ -78,9 +88,9 @@ def complete[T: BaseModel](contract: str, task: str, schema: type[T], effort: st
     for attempt in (1, 2):
         try:
             reply = _client().beta.messages.parse(
-                model=MODEL,
+                model=model or MODEL,
                 max_tokens=16000,
-                system=SYSTEM,
+                system=system,
                 messages=[
                     {
                         "role": "user",
@@ -120,6 +130,15 @@ def complete[T: BaseModel](contract: str, task: str, schema: type[T], effort: st
             raise ModelUnavailable("error", "The AI service had a problem. Try again.") from e
 
         usage = reply.usage
+        CALLS.append(
+            (
+                reply.model,
+                usage.input_tokens,
+                usage.cache_creation_input_tokens or 0,
+                usage.cache_read_input_tokens or 0,
+                usage.output_tokens,
+            )
+        )
         log.info(
             "model call stop=%s in=%s cached=%s out=%s",
             reply.stop_reason,
