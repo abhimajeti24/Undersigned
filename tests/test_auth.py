@@ -71,7 +71,7 @@ def test_a_good_token(keys):
 @pytest.mark.parametrize(
     "bad",
     [
-        {"exp": time.time() - 60},
+        {"exp": 1},
         {"exp": None},
         {"iss": "https://evil.example"},
         {"aud": "https://another-service.example"},
@@ -81,7 +81,6 @@ def test_a_good_token(keys):
         {"key": OTHER},
         {"key": "a shared secret that is long enough to be used", "algorithm": "HS256"},
     ],
-    ids=str,
 )
 def test_bad_tokens(keys, bad):
     assert auth.verify_access_token(token(**bad), DOMAIN, RESOURCE) is None
