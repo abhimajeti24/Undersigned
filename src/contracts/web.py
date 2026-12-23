@@ -331,7 +331,7 @@ def ask_question(user: User, contract: Contract, body: Question) -> StreamingRes
 
     def events() -> Iterator[dict]:
         text, spans = contract["text"], db.get_spans(user, contract["id"])
-        graph = ask.build(text, spans, db.finder(user, contract["id"], text, spans))
+        graph = ask.build(text, spans, db.finder(user, contract["id"], spans))
         yield {"type": "step", "step": "search"}
         for update in graph.stream({"question": body.question}, stream_mode="updates"):
             ((node, changed),) = update.items()

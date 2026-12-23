@@ -18,9 +18,12 @@ import random
 import time
 import zipfile
 from datetime import date
+from functools import lru_cache
 from pathlib import Path
 
+import bm25s
 import numpy as np
+from fastembed.rerank.cross_encoder import TextCrossEncoder
 
 from contracts import chunk, search
 
@@ -31,8 +34,49 @@ PER_SET = 194
 BUDGETS = (1000, 2000, 4000, 8000)
 DEPTH = 100
 RERANK_DEPTH = 30
+RERANK_MODEL = "Xenova/ms-marco-MiniLM-L-6-v2"
 
 Span = tuple[int, int]
+
+
+@lru_cache(maxsize=1)
+def _reranker() -> TextCrossEncoder:
+    return TextCrossEncoder(RERANK_MODEL, cache_dir=search.CACHE, providers=search.PROVIDERS)
+
+
+def rerank(query: str, texts: list[str]) -> list[float]:
+    return [float(s) for s in _reranker().rerank(query, texts)]
+
+
+def fuse(rankings: list[list[int]], k: int = 60) -> list[int]:
+    """Reciprocal rank fusion: each list gives an item 1 / (k + position)."""
+    scores: dict[int, float] = {}
+    for ranking in rankings:
+        for position, item in enumerate(ranking, start=1):
+            scores[item] = scores.get(item, 0.0) + 1 / (k + position)
+    return sorted(scores, key=lambda i: (-scores[i], i))
+
+
+class Keywords:
+    """BM25 over a list of texts."""
+
+    def __init__(self, texts: list[str]):
+        self.size = len(texts)
+        tokens = bm25s.tokenize(texts, stopwords="en", return_ids=False, show_progress=False)
+        # bm25s cannot index a collection with no words in it at all.
+        self.index = None
+        if any(tokens):
+            self.index = bm25s.BM25()
+            self.index.index(tokens, show_progress=False)
+
+    def rank(self, query: str, k: int) -> list[int]:
+        """Best first, leaving out texts that share no word with the query."""
+        (tokens,) = bm25s.tokenize([query], stopwords="en", return_ids=False, show_progress=False)
+        if self.index is None or not tokens:
+            return []
+        scores = self.index.get_scores(tokens)
+        order = np.argsort(-scores, kind="stable")[:k]
+        return [int(i) for i in order if scores[i] > 0]
 
 
 def merge(spans: list[Span]) -> list[Span]:
@@ -125,10 +169,8 @@ class Method:
         if mode != "keyword":
             self.vectors = vectors_for(self.texts)
         if mode != "vector":
-            self.keywords = search.Keywords(self.texts)
-            self.by_doc = {
-                d: search.Keywords([self.texts[i] for i in r]) for d, r in self.rows.items()
-            }
+            self.keywords = Keywords(self.texts)
+            self.by_doc = {d: Keywords([self.texts[i] for i in r]) for d, r in self.rows.items()}
 
     def rank(self, query: str, qvec: np.ndarray, doc: str | None) -> list[tuple[str, Span]]:
         rows = self.rows[doc] if doc else np.arange(len(self.where))
@@ -138,10 +180,10 @@ class Method:
         if self.mode != "vector":
             index = self.by_doc[doc] if doc else self.keywords
             lists.append(index.rank(query, DEPTH))
-        ranked = search.fuse(lists) if len(lists) > 1 else lists[0]
+        ranked = fuse(lists) if len(lists) > 1 else lists[0]
         if self.reranked:
             top = ranked[:RERANK_DEPTH]
-            scores = search.rerank(query, [self.texts[rows[i]] for i in top])
+            scores = rerank(query, [self.texts[rows[i]] for i in top])
             ranked = [i for _, i in sorted(zip(scores, top), key=lambda p: -p[0])] + ranked[
                 RERANK_DEPTH:
             ]
@@ -178,7 +220,7 @@ def run(names: list[str], limit: int | None, out: Path) -> None:
     report = {
         "date": date.today().isoformat(),
         "embedding": search.EMBEDDING_MODEL,
-        "reranker": search.RERANK_MODEL,
+        "reranker": RERANK_MODEL,
         "ran_on": search.PROVIDERS[0],  # timings below depend on it, scores do not
         "questions": len(tests),
         "documents": len(docs),

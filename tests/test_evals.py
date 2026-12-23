@@ -150,7 +150,7 @@ def test_a_careless_reader_does_not(claude, no_search):
 
 
 def test_search_still_finds_the_clause_a_question_needs():
-    """The free guard on search quality. It found 48 of 56 when this was written. The bar is a
+    """The free guard on search quality. It found 50 of 56 when this was written. The bar is a
     little lower, because another processor rounds the vectors slightly differently."""
     asked = [q for q in QUESTIONS if q.needs and cases.CONTRACTS[q.contract][2]]
     finders = {
@@ -167,7 +167,7 @@ def test_search_still_finds_the_clause_a_question_needs():
             used += span[1] - span[0]
         where = CONTRACTS[q.contract].where
         hits += all(any(run.touches(where[n], span) for span in kept) for n in q.needs)
-    assert len(asked) == 56 and hits >= 45
+    assert len(asked) == 56 and hits >= 47
 
 
 def test_no_scores_are_saved_when_the_service_is_not_there(monkeypatch, tmp_path):

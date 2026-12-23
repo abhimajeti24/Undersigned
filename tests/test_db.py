@@ -181,16 +181,16 @@ def test_the_daily_limit(database, user, monkeypatch):
     assert not database.take_credit(other, -5)
 
 
-def test_search_combines_meaning_and_keywords(database, user):
+def test_search_finds_a_clause_by_meaning(database, user):
     me = user()
     vectors = search.embed_documents([TEXT[a:b] for a, b in SPANS])
     contract = database.add_contract(
         me, "lease.pdf", b"%PDF-", Document(TEXT, [(0, len(TEXT))], [(612, 792)]), SPANS, vectors
     )
-    find = database.finder(me, contract, TEXT, SPANS)
+    find = database.finder(me, contract, SPANS)
     a, b = find("Can I keep an animal?")[0]
     assert "cats" in TEXT[a:b]
-    assert database.finder(f"no-{uuid.uuid4()}", contract, TEXT, SPANS)("zzz") == []
+    assert database.finder(f"no-{uuid.uuid4()}", contract, SPANS)("zzz") == []
 
 
 @pytest.mark.parametrize(

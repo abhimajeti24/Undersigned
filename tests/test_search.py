@@ -38,22 +38,6 @@ def test_clauses_start_at_headings():
     assert {"2. Deposit\nT", "Section 3 Pe", "4.1 Long one"} <= starts
 
 
-def test_keywords_find_a_rare_word_and_skip_the_rest():
-    texts = [LEASE[a:b] for a, b in chunk.clauses(LEASE)]
-    ranked = search.Keywords(texts).rank("are ferrets allowed?", 10)
-    assert "ferrets" in texts[ranked[0]]
-    assert search.Keywords(texts).rank("zebra", 10) == []
-    assert search.Keywords(texts).rank("the of", 10) == []
-    assert search.Keywords(["", " "]).rank("rent", 10) == []
-
-
-def test_fusion_matches_the_sum_by_hand():
-    # a is 1st and 3rd, b is 2nd and 1st, c is only 2nd, d is only 3rd.
-    a, b, c, d = range(4)
-    assert search.fuse([[a, b, d], [b, c, a]]) == [b, a, c, d]
-    assert 1 / 62 + 1 / 61 > 1 / 61 + 1 / 63 > 1 / 62 > 1 / 63
-
-
 def test_nearest_orders_by_angle():
     vectors = np.array([[0, 1], [1, 0], [0.8, 0.6]], dtype=np.float32)
     assert search.nearest(np.array([1, 0], dtype=np.float32), vectors, 2) == [1, 2]

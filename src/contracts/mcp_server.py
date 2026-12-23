@@ -188,12 +188,12 @@ def search_contract(
     ],
     limit: Annotated[int, Field(ge=1, le=10, description="How many clauses to return")] = 5,
 ) -> Clauses:
-    """Find the clauses of one contract closest to a question, best first, by meaning and wording.
+    """Find the clauses of one contract closest in meaning to a question, best first.
 
     It always returns something, so check that a clause really answers the question."""
     user = _user()
     contract, spans = _open(user, contract_id), db.get_spans(user, contract_id)
-    found = db.finder(user, contract_id, contract["text"], spans)(query)[:limit]
+    found = db.finder(user, contract_id, spans)(query)[:limit]
     return _clauses(contract, spans, [spans.index(s) for s in found])
 
 

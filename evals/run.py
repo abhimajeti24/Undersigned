@@ -91,12 +91,11 @@ def touches(a: Span, b: Span) -> bool:
 
 def finder(text: str, spans: list[Span]):
     """The app's search with the vectors in memory, so no database is needed."""
-    texts = [text[a:b] for a, b in spans]
-    vectors, keywords = search.embed_documents(texts), search.Keywords(texts)
+    vectors = search.embed_documents([text[a:b] for a, b in spans])
 
     def find(question: str) -> list[Span]:
         near = search.nearest(search.embed_query(question), vectors, db.DEPTH)
-        return [spans[i] for i in search.fuse([near, keywords.rank(question, db.DEPTH)])]
+        return [spans[i] for i in near]
 
     return find
 

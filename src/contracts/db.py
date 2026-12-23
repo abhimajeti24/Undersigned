@@ -26,7 +26,7 @@ from contracts.pdf import Document
 
 MIGRATIONS = Path(__file__).parents[2] / "migrations"
 APP_ROLE = "contract_app"
-DEPTH = 40  # how far down each ranking to look before the two are combined
+DEPTH = 40  # the most passages one search returns
 
 
 def migrate(owner_url: str) -> str:
@@ -252,11 +252,8 @@ def update(user: str, table: str, row: UUID, **values: Any) -> None:
         conn.execute(query, [*params, row])
 
 
-def finder(
-    user: str, contract: UUID, text: str, spans: Sequence[Span]
-) -> Callable[[str], list[Span]]:
-    """Search one contract by meaning and by keyword, and combine the two rankings."""
-    keywords = search.Keywords([text[a:b] for a, b in spans])
+def finder(user: str, contract: UUID, spans: Sequence[Span]) -> Callable[[str], list[Span]]:
+    """Search one contract by meaning, closest passages first."""
 
     def find(question: str) -> list[Span]:
         vector = search.embed_query(question)
@@ -265,8 +262,7 @@ def finder(
                 "select n from chunks where contract_id = %s order by embedding <#> %s limit %s",
                 [contract, vector, DEPTH],
             ).fetchall()
-        ranked = search.fuse([[r["n"] for r in rows], keywords.rank(question, DEPTH)])
-        return [spans[n] for n in ranked]
+        return [spans[r["n"]] for r in rows]
 
     return find
 
