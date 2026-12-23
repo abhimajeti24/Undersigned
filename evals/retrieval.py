@@ -95,16 +95,20 @@ def load() -> tuple[list[dict], dict[str, str]]:
 
 
 def vectors_for(texts: list[str]) -> np.ndarray:
+    """Embeddings, saved in blocks so that a run that stops can carry on where it was."""
     key = hashlib.sha256("\0".join([search.EMBEDDING_MODEL, *texts]).encode()).hexdigest()[:16]
-    path = DATA.parent / "vectors" / f"{key}.npy"
-    if path.exists():
-        return np.load(path)
-    path.parent.mkdir(exist_ok=True)
-    # Sorting by length means each batch pads less, which is much faster on a CPU.
+    folder = DATA.parent / "vectors" / key
+    folder.mkdir(parents=True, exist_ok=True)
+    # Sorting by length means each batch pads less, which is much faster.
     order = sorted(range(len(texts)), key=lambda i: len(texts[i]))
     out = np.zeros((len(texts), search.DIMENSIONS), dtype=np.float32)
-    out[order] = search.embed_documents([texts[i] for i in order])
-    np.save(path, out)
+    for at in range(0, len(order), 1024):
+        block, path = order[at : at + 1024], folder / f"{at}.npy"
+        if not path.exists():
+            vectors = search.embed_documents([texts[i] for i in block], batch_size=16)
+            assert np.allclose(np.linalg.norm(vectors, axis=1), 1, atol=1e-3), "damaged vectors"
+            np.save(path, vectors)
+        out[block] = np.load(path)
     return out
 
 
@@ -115,12 +119,16 @@ class Method:
         if named:  # say which contract a passage came from, since a clause rarely does
             self.texts = [f"{Path(d).stem}\n{t}" for (d, _), t in zip(self.where, self.texts)]
         self.mode, self.reranked = mode, reranked
-        self.rows = {d: np.array([i for i, (x, _) in enumerate(self.where) if x == d]) for d in docs}
+        self.rows = {
+            d: np.array([i for i, (x, _) in enumerate(self.where) if x == d]) for d in docs
+        }
         if mode != "keyword":
             self.vectors = vectors_for(self.texts)
         if mode != "vector":
             self.keywords = search.Keywords(self.texts)
-            self.by_doc = {d: search.Keywords([self.texts[i] for i in r]) for d, r in self.rows.items()}
+            self.by_doc = {
+                d: search.Keywords([self.texts[i] for i in r]) for d, r in self.rows.items()
+            }
 
     def rank(self, query: str, qvec: np.ndarray, doc: str | None) -> list[tuple[str, Span]]:
         rows = self.rows[doc] if doc else np.arange(len(self.where))
@@ -134,7 +142,9 @@ class Method:
         if self.reranked:
             top = ranked[:RERANK_DEPTH]
             scores = search.rerank(query, [self.texts[rows[i]] for i in top])
-            ranked = [i for _, i in sorted(zip(scores, top), key=lambda p: -p[0])] + ranked[RERANK_DEPTH:]
+            ranked = [i for _, i in sorted(zip(scores, top), key=lambda p: -p[0])] + ranked[
+                RERANK_DEPTH:
+            ]
         return [self.where[rows[i]] for i in ranked]
 
 
@@ -152,7 +162,9 @@ def interval(values: np.ndarray, sets: np.ndarray, rounds: int = 1000) -> list[f
     """95% bootstrap range for the average of the four per-set averages."""
     rng = np.random.default_rng(0)
     groups = [values[sets == s] for s in SETS]
-    means = np.mean([g[rng.integers(0, len(g), (rounds, len(g)))].mean(axis=1) for g in groups], axis=0)
+    means = np.mean(
+        [g[rng.integers(0, len(g), (rounds, len(g)))].mean(axis=1) for g in groups], axis=0
+    )
     return [round(float(x), 4) for x in np.percentile(means, [2.5, 97.5])]
 
 
@@ -160,7 +172,9 @@ def run(names: list[str], limit: int | None, out: Path) -> None:
     tests, docs = load()
     if limit:
         tests = [t for s in SETS for t in [x for x in tests if x["set"] == s][:limit]]
-    qvecs = [search.embed_query(t["query"]) for t in tests]
+    qvecs = vectors_for(
+        [t["query"] for t in tests]
+    )  # same as embed_query for this model, in batches
     sets = np.array([t["set"] for t in tests])
     report = {
         "date": date.today().isoformat(),
@@ -182,15 +196,21 @@ def run(names: list[str], limit: int | None, out: Path) -> None:
         for setting in ("corpus", "document"):
             started = time.perf_counter()
             ranked = [
-                method.rank(t["query"], v, next(iter(t["answers"])) if setting == "document" else None)
+                method.rank(
+                    t["query"], v, next(iter(t["answers"])) if setting == "document" else None
+                )
                 for t, v in zip(tests, qvecs)
             ]
             seconds = time.perf_counter() - started
             table = {"ms_per_question": round(1000 * seconds / len(tests), 1)}
             for budget in BUDGETS:
-                pairs = np.array([score(t["answers"], take(r, budget)) for t, r in zip(tests, ranked)])
+                pairs = np.array(
+                    [score(t["answers"], take(r, budget)) for t, r in zip(tests, ranked)]
+                )
                 table[str(budget)] = {
-                    "precision": round(float(np.mean([pairs[sets == s, 0].mean() for s in SETS])), 4),
+                    "precision": round(
+                        float(np.mean([pairs[sets == s, 0].mean() for s in SETS])), 4
+                    ),
                     "recall": round(float(np.mean([pairs[sets == s, 1].mean() for s in SETS])), 4),
                     "recall_95": interval(pairs[:, 1], sets),
                     "recall_by_set": {s: round(float(pairs[sets == s, 1].mean()), 4) for s in SETS},
@@ -198,15 +218,22 @@ def run(names: list[str], limit: int | None, out: Path) -> None:
             if name.startswith("fixed"):  # the paper's own measure, to check we reproduce its setup
                 table["at_k"] = {
                     str(k): [
-                        round(float(np.mean([p[sets == s, j].mean() for s in SETS])), 4) for j in (0, 1)
+                        round(float(np.mean([p[sets == s, j].mean() for s in SETS])), 4)
+                        for j in (0, 1)
                     ]
                     for k in (1, 2, 4, 8, 16, 32, 64)
-                    for p in [np.array([score(t["answers"], take(r[:k], 10**9)) for t, r in zip(tests, ranked)])]
+                    for p in [
+                        np.array(
+                            [score(t["answers"], take(r[:k], 10**9)) for t, r in zip(tests, ranked)]
+                        )
+                    ]
                 }
             entry[setting] = table
         report["methods"][name] = entry
         report["methods"] = {n: report["methods"][n] for n in METHODS if n in report["methods"]}
-        out.write_text(json.dumps(report, indent=2) + "\n")  # after each, so a stopped run keeps its work
+        out.write_text(
+            json.dumps(report, indent=2) + "\n"
+        )  # after each, so a stopped run keeps its work
         recalls = {s: [entry[s][str(b)]["recall"] for b in BUDGETS] for s in ("corpus", "document")}
         print(f"{name:34} {entry['chunks']:6} chunks  {recalls}", flush=True)
 

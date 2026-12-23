@@ -10,3 +10,4 @@ private/
 data/legalbench/
 *.blend1
 .impeccable/cache/
+.neon

@@ -21,7 +21,8 @@ SIMILAR = 0.5  # how many words two clauses must share to count as one clause th
 PER_CALL = 25
 
 _NUMBER = re.compile(
-    r"^\s*(?:(?:article|section|clause)\s+)?(?:\d{1,3}(?:\.\d{1,3})*[.)]?|\([a-z]{1,4}\))\s+", re.IGNORECASE
+    r"^\s*(?:(?:article|section|clause)\s+)?(?:\d{1,3}(?:\.\d{1,3})*[.)]?|\([a-z]{1,4}\))\s+",
+    re.IGNORECASE,
 )
 _QUOTES = str.maketrans(
     {"\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"', "\u2013": "-", "\u2014": "-"}
