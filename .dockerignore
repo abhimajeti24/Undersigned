@@ -1,0 +1,13 @@
+.git
+.github
+.venv
+.env*
+.models
+**/node_modules
+**/__pycache__
+web/dist
+web/art
+docs
+notes
+evals
+private
