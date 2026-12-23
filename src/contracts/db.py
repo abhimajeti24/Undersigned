@@ -53,8 +53,8 @@ def migrate(owner_url: str) -> str:
     return urlunsplit(parts._replace(netloc=f"{APP_ROLE}:{quote(password)}@{host}"))
 
 
-def _forget_user(conn: psycopg.Connection) -> None:
-    conn.execute("select set_config('app.user', '', false)")
+def _clean(conn: psycopg.Connection) -> None:
+    conn.execute("select set_config('app.user', '', false), pg_advisory_unlock_all()")
 
 
 @lru_cache(maxsize=1)
@@ -69,7 +69,7 @@ def pool() -> ConnectionPool:
         max_size=int(os.environ.get("DATABASE_CONNECTIONS", "10")),
         kwargs={"autocommit": True, "row_factory": dict_row},
         configure=register_vector,
-        reset=_forget_user,
+        reset=_clean,
         check=ConnectionPool.check_connection,  # Neon closes idle connections when it sleeps
         open=True,
     )
@@ -110,7 +110,13 @@ def add_contract(
     with as_user(user) as conn, conn.transaction():
         row = conn.execute(
             "insert into contracts (owner, name, text, pages, pdf) values (%s, %s, %s, %s, %s) returning id",
-            [user, clean_name(name), doc.text, Jsonb(doc.pages), pdf],
+            [
+                user,
+                clean_name(name),
+                doc.text,
+                Jsonb([[*span, *size] for span, size in zip(doc.pages, doc.sizes, strict=True)]),
+                pdf,
+            ],
         ).fetchone()
         # COPY would be quicker, but Postgres does not allow it on tables with row-level security.
         conn.cursor().executemany(
@@ -158,6 +164,72 @@ def get_spans(user: str, contract: UUID) -> list[Span]:
             "select start_at, end_at from chunks where contract_id = %s order by n", [contract]
         )
         return [(r["start_at"], r["end_at"]) for r in rows]
+
+
+def owns(user: str, contract: UUID) -> bool:
+    with as_user(user) as conn:
+        return bool(conn.execute("select 1 from contracts where id = %s", [contract]).fetchone())
+
+
+def get_review(
+    user: str, *, contract: UUID | None = None, review: UUID | None = None
+) -> dict | None:
+    """The latest review of a contract, or one review by id."""
+    with as_user(user) as conn:
+        return conn.execute(
+            """select * from reviews where contract_id = %s or id = %s
+               order by created_at desc limit 1""",
+            [contract, review],
+        ).fetchone()
+
+
+def add_review(user: str, contract: UUID) -> UUID:
+    with as_user(user) as conn:
+        row = conn.execute("insert into reviews (contract_id) values (%s) returning id", [contract])
+        return row.fetchone()["id"]
+
+
+def lock_review(conn: psycopg.Connection, review: UUID) -> bool:
+    """Stops two browser tabs from running one review at once. Released with the connection."""
+    query = "select pg_try_advisory_lock(hashtextextended(%s, 0)) as ok"
+    return conn.execute(query, [str(review)]).fetchone()["ok"]
+
+
+def get_deadlines(user: str, contract: UUID) -> list[dict]:
+    with as_user(user) as conn:
+        return conn.execute(
+            "select label, day, note, start_at, end_at from deadlines where contract_id = %s order by day, label",
+            [contract],
+        ).fetchall()
+
+
+def save_dates(user: str, contract: UUID, timeline: dict, deadlines: Sequence[dict]) -> None:
+    with as_user(user) as conn, conn.transaction():
+        conn.execute(
+            "update contracts set timeline = %s where id = %s", [Jsonb(timeline), contract]
+        )
+        conn.execute("delete from deadlines where contract_id = %s", [contract])
+        conn.cursor().executemany(
+            """insert into deadlines (contract_id, label, day, note, start_at, end_at)
+               values (%s, %s, %s, %s, %s, %s)""",
+            [(contract, d["label"], d["day"], d["note"], *d["quote"]) for d in deadlines],
+        )
+
+
+def get_explanations(user: str, old: UUID, new: UUID) -> dict | None:
+    with as_user(user) as conn:
+        query = "select explanations from comparisons where old_id = %s and new_id = %s"
+        row = conn.execute(query, [old, new]).fetchone()
+        return row and row["explanations"]
+
+
+def save_explanations(user: str, old: UUID, new: UUID, explanations: dict) -> None:
+    with as_user(user) as conn:
+        conn.execute(
+            """insert into comparisons values (%s, %s, %s)
+               on conflict (old_id, new_id) do update set explanations = excluded.explanations""",
+            [old, new, Jsonb(explanations)],
+        )
 
 
 def delete_contract(user: str, contract: UUID) -> bool:

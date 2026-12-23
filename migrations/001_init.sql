@@ -17,7 +17,7 @@ create table contracts (
     name text not null check (length(name) between 1 and 200),
     kind text,
     text text not null,
-    pages jsonb not null,      -- where each page starts and ends in text
+    pages jsonb not null,      -- for each page: start and end in text, width and height
     pdf bytea not null,
     timeline jsonb,            -- dates and rules found in the text, with the reader's corrections
     created_at timestamptz not null default now()

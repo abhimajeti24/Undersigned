@@ -38,7 +38,7 @@ def filled(database, user, monkeypatch):
     def fill():
         me = user()
         vectors = np.eye(len(SPANS), search.DIMENSIONS, dtype=np.float32)
-        doc = Document(TEXT, [(0, len(TEXT))])
+        doc = Document(TEXT, [(0, len(TEXT))], [(612, 792)])
         contract = database.add_contract(me, "lease.pdf", b"%PDF-", doc, SPANS, vectors)
         with database.as_user(me) as conn:
             run = conn.execute(
@@ -185,7 +185,7 @@ def test_search_combines_meaning_and_keywords(database, user):
     me = user()
     vectors = search.embed_documents([TEXT[a:b] for a, b in SPANS])
     contract = database.add_contract(
-        me, "lease.pdf", b"%PDF-", Document(TEXT, [(0, len(TEXT))]), SPANS, vectors
+        me, "lease.pdf", b"%PDF-", Document(TEXT, [(0, len(TEXT))], [(612, 792)]), SPANS, vectors
     )
     find = database.finder(me, contract, TEXT, SPANS)
     a, b = find("Can I keep an animal?")[0]

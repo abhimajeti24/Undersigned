@@ -1,0 +1,313 @@
+{
+  "date": "2026-12-23",
+  "embedding": "BAAI/bge-small-en-v1.5",
+  "reranker": "Xenova/ms-marco-MiniLM-L-6-v2",
+  "ran_on": "DmlExecutionProvider",
+  "questions": 776,
+  "documents": 72,
+  "characters": 8682104,
+  "methods": {
+    "fixed 500, vector": {
+      "chunks": 17403,
+      "corpus": {
+        "ms_per_question": 12.0,
+        "1000": {
+          "precision": 0.0392,
+          "recall": 0.0725,
+          "recall_95": [
+            0.058,
+            0.0875
+          ],
+          "recall_by_set": {
+            "privacy_qa": 0.1175,
+            "contractnli": 0.1149,
+            "maud": 0.016,
+            "cuad": 0.0415
+          }
+        },
+        "2000": {
+          "precision": 0.0339,
+          "recall": 0.1201,
+          "recall_95": [
+            0.1022,
+            0.1378
+          ],
+          "recall_by_set": {
+            "privacy_qa": 0.1851,
+            "contractnli": 0.1712,
+            "maud": 0.017,
+            "cuad": 0.1072
+          }
+        },
+        "4000": {
+          "precision": 0.0277,
+          "recall": 0.1749,
+          "recall_95": [
+            0.1553,
+            0.1944
+          ],
+          "recall_by_set": {
+            "privacy_qa": 0.2799,
+            "contractnli": 0.2331,
+            "maud": 0.023,
+            "cuad": 0.1635
+          }
+        },
+        "8000": {
+          "precision": 0.0209,
+          "recall": 0.2472,
+          "recall_95": [
+            0.2244,
+            0.2696
+          ],
+          "recall_by_set": {
+            "privacy_qa": 0.377,
+            "contractnli": 0.3306,
+            "maud": 0.0348,
+            "cuad": 0.2462
+          }
+        },
+        "at_k": {
+          "1": [
+            0.0406,
+            0.0425
+          ],
+          "2": [
+            0.0393,
+            0.0725
+          ],
+          "4": [
+            0.034,
+            0.1193
+          ],
+          "8": [
+            0.0276,
+            0.1739
+          ],
+          "16": [
+            0.0209,
+            0.2465
+          ],
+          "32": [
+            0.014,
+            0.3123
+          ],
+          "64": [
+            0.0096,
+            0.3928
+          ]
+        }
+      },
+      "document": {
+        "ms_per_question": 0.1,
+        "1000": {
+          "precision": 0.0623,
+          "recall": 0.1191,
+          "recall_95": [
+            0.1028,
+            0.135
+          ],
+          "recall_by_set": {
+            "privacy_qa": 0.1359,
+            "contractnli": 0.2681,
+            "maud": 0.0266,
+            "cuad": 0.0459
+          }
+        },
+        "2000": {
+          "precision": 0.0591,
+          "recall": 0.228,
+          "recall_95": [
+            0.2071,
+            0.2497
+          ],
+          "recall_by_set": {
+            "privacy_qa": 0.2743,
+            "contractnli": 0.4507,
+            "maud": 0.0432,
+            "cuad": 0.1438
+          }
+        },
+        "4000": {
+          "precision": 0.0534,
+          "recall": 0.3652,
+          "recall_95": [
+            0.3407,
+            0.3887
+          ],
+          "recall_by_set": {
+            "privacy_qa": 0.4464,
+            "contractnli": 0.6704,
+            "maud": 0.0777,
+            "cuad": 0.2665
+          }
+        },
+        "8000": {
+          "precision": 0.045,
+          "recall": 0.5286,
+          "recall_95": [
+            0.506,
+            0.5503
+          ],
+          "recall_by_set": {
+            "privacy_qa": 0.6366,
+            "contractnli": 0.8887,
+            "maud": 0.1172,
+            "cuad": 0.4717
+          }
+        },
+        "at_k": {
+          "1": [
+            0.0589,
+            0.0624
+          ],
+          "2": [
+            0.0621,
+            0.118
+          ],
+          "4": [
+            0.0576,
+            0.2137
+          ],
+          "8": [
+            0.0531,
+            0.3604
+          ],
+          "16": [
+            0.0451,
+            0.5272
+          ],
+          "32": [
+            0.0377,
+            0.665
+          ],
+          "64": [
+            0.0349,
+            0.792
+          ]
+        }
+      }
+    },
+    "clauses, vector": {
+      "chunks": 11166,
+      "corpus": {
+        "ms_per_question": 8.0,
+        "1000": {
+          "precision": 0.044,
+          "recall": 0.0743,
+          "recall_95": [
+            0.0593,
+            0.0899
+          ],
+          "recall_by_set": {
+            "privacy_qa": 0.1273,
+            "contractnli": 0.1393,
+            "maud": 0.0039,
+            "cuad": 0.0268
+          }
+        },
+        "2000": {
+          "precision": 0.0457,
+          "recall": 0.1556,
+          "recall_95": [
+            0.1336,
+            0.1772
+          ],
+          "recall_by_set": {
+            "privacy_qa": 0.2709,
+            "contractnli": 0.2262,
+            "maud": 0.0144,
+            "cuad": 0.1112
+          }
+        },
+        "4000": {
+          "precision": 0.0382,
+          "recall": 0.2368,
+          "recall_95": [
+            0.2115,
+            0.2605
+          ],
+          "recall_by_set": {
+            "privacy_qa": 0.4145,
+            "contractnli": 0.2796,
+            "maud": 0.0456,
+            "cuad": 0.2077
+          }
+        },
+        "8000": {
+          "precision": 0.029,
+          "recall": 0.3281,
+          "recall_95": [
+            0.3001,
+            0.3545
+          ],
+          "recall_by_set": {
+            "privacy_qa": 0.545,
+            "contractnli": 0.3652,
+            "maud": 0.0829,
+            "cuad": 0.3194
+          }
+        }
+      },
+      "document": {
+        "ms_per_question": 0.1,
+        "1000": {
+          "precision": 0.0854,
+          "recall": 0.1372,
+          "recall_95": [
+            0.1195,
+            0.156
+          ],
+          "recall_by_set": {
+            "privacy_qa": 0.1658,
+            "contractnli": 0.3236,
+            "maud": 0.0325,
+            "cuad": 0.0268
+          }
+        },
+        "2000": {
+          "precision": 0.0846,
+          "recall": 0.2689,
+          "recall_95": [
+            0.2434,
+            0.2921
+          ],
+          "recall_by_set": {
+            "privacy_qa": 0.3291,
+            "contractnli": 0.5439,
+            "maud": 0.0768,
+            "cuad": 0.1256
+          }
+        },
+        "4000": {
+          "precision": 0.0688,
+          "recall": 0.42,
+          "recall_95": [
+            0.3923,
+            0.4456
+          ],
+          "recall_by_set": {
+            "privacy_qa": 0.4866,
+            "contractnli": 0.767,
+            "maud": 0.1423,
+            "cuad": 0.2841
+          }
+        },
+        "8000": {
+          "precision": 0.0524,
+          "recall": 0.5665,
+          "recall_95": [
+            0.5378,
+            0.5912
+          ],
+          "recall_by_set": {
+            "privacy_qa": 0.6476,
+            "contractnli": 0.9223,
+            "maud": 0.2205,
+            "cuad": 0.4756
+          }
+        }
+      }
+    }
+  }
+}

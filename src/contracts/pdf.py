@@ -31,6 +31,7 @@ class PdfProblem(Exception):
 class Document:
     text: str
     pages: list[tuple[int, int]]
+    sizes: list[tuple[float, float]]  # width and height as displayed, in points
 
 
 @dataclass(frozen=True)
@@ -80,7 +81,7 @@ def read_pdf(data: bytes) -> Document:
                 raise PdfProblem(
                     "too_long", f"This PDF has over {MAX_PAGES} pages, which is the limit."
                 )
-            parts, spans, at = [], [], 0
+            parts, spans, sizes, at = [], [], [], 0
             for page in doc:
                 tp = page.get_textpage()
                 text = "".join(
@@ -88,6 +89,7 @@ def read_pdf(data: bytes) -> Document:
                 )
                 spans.append((at, at + len(text)))
                 parts.append(text)
+                sizes.append(page.get_size())
                 at += len(text) + len(PAGE_BREAK)
         finally:
             doc.close()
@@ -97,7 +99,7 @@ def read_pdf(data: bytes) -> Document:
             "This looks like a scan, so there is no text to read. "
             "Ask for the original file, or export it from Word as a PDF.",
         )
-    return Document(PAGE_BREAK.join(parts), spans)
+    return Document(PAGE_BREAK.join(parts), spans, sizes)
 
 
 def highlight_boxes(data: bytes, doc: Document, start: int, end: int) -> list[Box]:
